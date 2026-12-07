@@ -1,0 +1,51 @@
+name: Validate Leonida Atlas
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Validate inline JavaScript syntax
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const html = fs.readFileSync('index.html', 'utf8');
+          const start = html.indexOf('<script>');
+          const end = html.lastIndexOf('</script>');
+          if (start < 0 || end <= start) throw new Error('Inline app script not found');
+          new Function(html.slice(start + 8, end));
+          console.log('Inline JavaScript syntax: OK');
+          NODE
+
+      - name: Validate vector basemap SVG
+        run: |
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          root = ET.parse('assets/leonida-terrain.svg').getroot()
+          if not root.tag.endswith('svg'):
+              raise SystemExit('Basemap asset is not an SVG')
+          print('Vector basemap XML: OK')
+          PY
+
+      - name: Verify required basemap asset
+        run: |
+          test -s assets/leonida-terrain.svg
+          grep -q 'assets/leonida-terrain.svg' index.html
+          echo 'Basemap asset reference: OK'
