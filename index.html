@@ -554,7 +554,7 @@ function renderLegend(){
 }
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 map=L.map("map",{crs:L.CRS.Simple,minZoom:0,maxZoom:7,zoomSnap:.25,zoomDelta:.5,preferCanvas:true,attributionControl:false,zoomAnimation:false,fadeAnimation:false,markerZoomAnimation:false,maxBoundsViscosity:.82});
-/* YANIS V18: zoom 0 consists of a verified 4×4 grid of 256px tiles. */
+/* Shared 1024×1024 coordinate grid for the vector basemap, markers and map bounds. */
 const MAP_EXTENT=1024;
 map.setMaxBounds(L.latLngBounds([[-MAP_EXTENT,0],[0,MAP_EXTENT]]));
 map.setView([-512,512],0);
