@@ -216,7 +216,7 @@ const foundSet=new Set(store.found||[]);
 function semanticKind(k){const v=String(k||"").replace(/^ext_/,"").toLowerCase();return extAlias[v]||v}
 function locationQuality(x){return (x.screenshot?8:0)+(x.description?4:0)+(x.note?2:0)+(x.area||x.district?1:0)+(x.pageUrl||x.mapUrl?1:0)}
 function dedupeLocations(input){
- const cells=new Map(),out=[],cellSize=.1,cell=(x,y)=>Math.floor(x/cellSize)+","+Math.floor(y/cellSize);
+ const cells=new Map(),out=[],cellSize=.25,cell=(x,y)=>Math.floor(x/cellSize)+","+Math.floor(y/cellSize);
  for(const item of input){
   if(!Number.isFinite(+item.x)||!Number.isFinite(+item.y)){out.push(item);continue}
   const cx=Math.floor(+item.x/cellSize),cy=Math.floor(+item.y/cellSize),kind=semanticKind(item.kind),name=String(item.name||"").trim().toLocaleLowerCase("ru");
@@ -226,7 +226,7 @@ function dedupeLocations(input){
     const d=Math.hypot(+old.x-(+item.x),+old.y-(+item.y));
     const sameKind=kind&&kind===semanticKind(old.kind);
     const oldName=String(old.name||"").trim().toLocaleLowerCase("ru");
-    if(d<=.10&&(sameKind||(name&&name===oldName))){found=old;break}
+    if(d<=.25&&(sameKind||(name&&name===oldName))){found=old;break}
    }
   }
   if(found){
