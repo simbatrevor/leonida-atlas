@@ -588,7 +588,7 @@ window.addEventListener("orientationchange",()=>setTimeout(()=>map.invalidateSiz
 window.addEventListener("resize",()=>setTimeout(()=>map.invalidateSize({animate:false}),100));
 
 const DAY_TILES="https://cdn.jsdelivr.net/gh/rolux/gtadb.org@446498b4e96d6366db66b2d167b5564fa9667b05/maps/tiles/6/yanis,18";
-tiles=L.tileLayer(DAY_TILES+"/{z}/{z},{y},{x}.jpg",{tileSize:256,minNativeZoom:0,maxNativeZoom:5,maxZoom:7,noWrap:true,minZoom:0,updateWhenIdle:true,keepBuffer:2,keepWorldCopy:false}).addTo(map);
+tiles=L.imageOverlay("assets/leonida-terrain.svg",[[-MAP_EXTENT,0],[0,MAP_EXTENT]],{opacity:1,interactive:false}).addTo(map);tiles.on("error",()=>{if(map.hasLayer(tiles))map.removeLayer(tiles);tiles=L.tileLayer(DAY_TILES+"/{z}/{z},{y},{x}.jpg",{tileSize:256,minNativeZoom:0,maxNativeZoom:5,maxZoom:7,noWrap:true,minZoom:0,updateWhenIdle:true,keepBuffer:2,keepWorldCopy:false}).addTo(map)});
 const countyLabelPane=map.createPane("countyLabelPane");countyLabelPane.style.zIndex=450;countyLabelPane.style.pointerEvents="none";
 const countyLabelLayer=L.layerGroup();
 const countyLabels=[{name:"ОКРУГ ЛАММОКС",x:377,y:282},{name:"ОКРУГ КЕЛЛИ",x:341,y:408},{name:"ОКРУГ ЛЕОНАРД",x:488,y:365},{name:"ОКРУГ ВАЙС-ДЕЙЛ",x:478,y:526},{name:"ОКРУГ МАРИАНА",x:353,y:666}];
