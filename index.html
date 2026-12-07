@@ -401,8 +401,8 @@ function groupKeyFor(x){
  if(raw.includes("activit")||raw.includes("stunt")||raw.includes("race"))return "activities";
  if(raw.includes("crime")||raw.includes("robber"))return "crime";
  if(raw.includes("weapon"))return "weapons";
- if(raw.includes("transport"))return "transport";
- if(raw.includes("service")||raw.includes("shop"))return "services";
+ if(raw.includes("transport")||raw.includes("car")||raw.includes("travel"))return "transport";
+ if(raw.includes("service")||raw.includes("shop")||raw.includes("clothing")||raw.includes("shoe")||raw.includes("food")||raw.includes("drink"))return "services";
  if(raw.includes("place")||raw.includes("landmark"))return "locations";
  if(raw.includes("leisure")||raw.includes("sport"))return "leisure";
  return "other";
@@ -447,7 +447,7 @@ function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&l
 map=L.map("map",{crs:L.CRS.Simple,minZoom:-2,maxZoom:7,zoomSnap:.25,zoomDelta:.5,preferCanvas:true,attributionControl:true});
 map.setView([-512,512],0);
 
-function setFiltersOpen(open){document.body.classList.toggle("filters-open",!!open);$("filtersToggle").setAttribute("aria-expanded",String(!!open));$("filtersToggle").textContent=open?"✕ Закрыть фильтры":"☷ Фильтры";if(open)ensureExternalCatalog();setTimeout(()=>map.invalidateSize({animate:false}),140)}
+function setFiltersOpen(open){document.body.classList.toggle("filters-open",!!open);$("filtersToggle").setAttribute("aria-expanded",String(!!open));$("filtersToggle").textContent=open?"✕ Закрыть фильтры":"☷ Фильтры";setTimeout(()=>map.invalidateSize({animate:false}),140)}
 function setMapFullscreen(on){document.body.classList.toggle("map-app",!!on);if(!on)setFiltersOpen(false);$("fullscreenToggle").textContent=on?"↙ Обычный вид":"⛶ На весь экран";$("fullscreenToggle").setAttribute("aria-pressed",String(!!on));requestAnimationFrame(()=>{map.invalidateSize({animate:false});setTimeout(()=>map.invalidateSize({animate:false}),250)})}
 $("fullscreenToggle").addEventListener("click",()=>setMapFullscreen(!document.body.classList.contains("map-app")));
 $("filtersToggle").addEventListener("click",()=>setFiltersOpen(!document.body.classList.contains("filters-open")));
@@ -544,6 +544,7 @@ async function ensureExternalCatalog(){
   const buckets=new Map(),cell=(x,y)=>Math.floor(x)+","+Math.floor(y),put=o=>{const k=cell(o.x,o.y);if(!buckets.has(k))buckets.set(k,[]);buckets.get(k).push(o)};
   [...locations,...places].forEach(put);externalCount=0;
   for(const v of items){
+   if(String(v.category||"").startsWith("landmark-"))continue;
    if(!Number.isFinite(+v.x)||!Number.isFinite(+v.y))continue;
    const x=(Number(v.x)+16384)/32,y=(16384-Number(v.y))/32,kind=extAlias[v.category]||("ext_"+v.category);
    let duplicate=false;
