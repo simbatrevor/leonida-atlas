@@ -353,7 +353,7 @@ button:active{transform:translateY(1px)}
 <div class="stat"><b id="percent">0%</b> прогресс</div>
 </div>
 <div class="layout">
-<div class="mapwrap"><div id="map"></div><div id="results" class="search-results-panel hidden"></div><a class="map-credit" href="https://github.com/fbritoferreira/gta6" target="_blank" rel="noopener">Open GTA 6 Map · CC BY 4.0</a><div class="map-actions"><button id="fullscreenToggle" aria-label="Переключить режим карты">↙ Обычный вид</button><button id="nearbyListToggle" type="button" class="hidden" aria-pressed="false">Список</button></div>
+<div class="mapwrap"><div id="map"></div><div id="results" class="search-results-panel hidden"></div><a class="map-credit" href="https://github.com/rolux/gtadb.org" target="_blank" rel="noopener">YANIS V18 · GTADB · CC BY 4.0</a><div class="map-actions"><button id="fullscreenToggle" aria-label="Переключить режим карты">↙ Обычный вид</button><button id="nearbyListToggle" type="button" class="hidden" aria-pressed="false">Список</button></div>
 <div class="quick-menu hidden" id="quickMenu"><button data-menu="progress">Мой прогресс</button><button data-menu="notes">Мои отметки</button><button data-menu="about">О проекте</button></div>
 <div class="dock-search-panel hidden" id="dockSearchPanel"><div class="search-input-wrap"><input id="search" type="search" placeholder="Найти место, объект или район…" autocomplete="off" aria-label="Поиск по карте"><button id="clearSearch" type="button" aria-label="Очистить поиск" title="Очистить">×</button></div></div><div class="tool-dock" role="toolbar" aria-label="Инструменты карты"><button type="button" data-tool="search" aria-expanded="false" aria-label="Поиск"><span>⌕</span><small>Поиск</small></button><button type="button" data-tool="filters" aria-expanded="false" aria-label="Фильтры"><span>☷</span><small>Фильтры</small></button><button type="button" data-tool="random" aria-label="Два интересных места"><span>✦</span><small>Интересное</small></button><button type="button" data-tool="more" aria-expanded="false" aria-label="Ещё"><span>•••</span><small>Ещё</small></button></div></div>
 <aside class="side"><div class="side-head"><div class="sheet-grabber" id="filterDragHandle" aria-label="Потяните вниз, чтобы закрыть"></div><div class="filter-head-row"><div><strong>Фильтры карты</strong><small>Выберите категории и типы объектов</small></div><button id="closeFilters" type="button" aria-label="Закрыть фильтры">✕</button></div></div>
@@ -563,7 +563,8 @@ filterDragHandle.addEventListener("pointerup",e=>endFilterSwipe(e.clientY));
 window.addEventListener("orientationchange",()=>setTimeout(()=>map.invalidateSize({animate:false}),300));
 window.addEventListener("resize",()=>setTimeout(()=>map.invalidateSize({animate:false}),100));
 
-tiles=L.tileLayer(BASE+"/tiles/day/{z}/{z},{y},{x}.webp",{tileSize:256,minNativeZoom:0,maxNativeZoom:5,maxZoom:7,noWrap:true,minZoom:0,updateWhenIdle:true,keepBuffer:2}).addTo(map);
+const DAY_TILES="https://cdn.jsdelivr.net/gh/rolux/gtadb.org@main/maps/tiles/6/yanis,18";
+tiles=L.tileLayer(DAY_TILES+"/{z}/{z},{y},{x}.jpg",{tileSize:256,minNativeZoom:0,maxNativeZoom:5,maxZoom:7,noWrap:true,minZoom:0,updateWhenIdle:true,keepBuffer:2,keepWorldCopy:false}).addTo(map);
 const clusterLayer=opts=>typeof L.markerClusterGroup==="function"?L.markerClusterGroup(opts):L.layerGroup();const pinLayer=clusterLayer({chunkedLoading:true,chunkInterval:100,chunkDelay:50,animate:false,removeOutsideVisibleBounds:true,maxClusterRadius:18,disableClusteringAtZoom:2,showCoverageOnHover:false,spiderfyOnMaxZoom:true,iconCreateFunction:c=>L.divIcon({html:'<div style="background:#263b2b;color:#f2f7ef;border:2px solid #b9d59b;border-radius:50%;width:30px;height:30px;display:grid;place-items:center;font-weight:700;font-size:10px;box-shadow:0 2px 6px #0009">' + c.getChildCount() + '</div>',className:"",iconSize:[30,30]})}).addTo(map),placeLayer=clusterLayer({chunkedLoading:true,chunkInterval:100,chunkDelay:50,animate:false,removeOutsideVisibleBounds:true,maxClusterRadius:18,showCoverageOnHover:false,spiderfyOnMaxZoom:true,iconCreateFunction:c=>L.divIcon({html:'<div style="background:#193b2a;color:#fff;border:2px solid #8bc69b;border-radius:50%;width:28px;height:28px;display:grid;place-items:center;font-size:10px;font-weight:700">' + c.getChildCount() + '</div>',className:"",iconSize:[28,28]})}).addTo(map);
 const playerLocationLayer=L.layerGroup().addTo(map),nearbyLayer=L.layerGroup().addTo(map);window.nearbyItems=[];window.nearbyMarkers=[];
 function updateStats(){const all=trackedLocations(),n=all.filter(isLocationFound).length;$("found").textContent=n;$("percent").textContent=all.length?Math.round(n/all.length*100)+"%":"0%";$("total").textContent=locations.length+places.length}
@@ -696,7 +697,7 @@ $("results").addEventListener("click",e=>{if(e.target.closest("#closeSearchResul
 let searchDrawTimer=0; $("search").addEventListener("input",()=>{clearTimeout(searchDrawTimer);searchDrawTimer=setTimeout(draw,180)});["region","hideFound","foundOnly","favoritesOnly"].forEach(id=>$(id).addEventListener("change",draw));$("showPins").addEventListener("change",()=>{if($("showPins").checked)ensureExternalCatalog();draw()});$("showPlaces").addEventListener("change",()=>{if($("showPlaces").checked)ensurePlacesCatalog();draw()});
 $("reset").onclick=()=>{$("search").value="";activeKinds.clear();$("categorySearch").value="";$("region").value="";$("hideFound").checked=false;$("foundOnly").checked=false;$("favoritesOnly").checked=false;renderLegend();draw()};
 $("night").onclick=()=>{tiles.setUrl(BASE+"/tiles/night/{z}/{z},{y},{x}.webp");$("night").classList.add("active");$("day").classList.remove("active");localStorage.setItem("la_map_layer_v2","night")};
-$("day").onclick=()=>{tiles.setUrl(BASE+"/tiles/day/{z}/{z},{y},{x}.webp");$("day").classList.add("active");$("night").classList.remove("active");localStorage.setItem("la_map_layer_v2","day")};
+$("day").onclick=()=>{tiles.setUrl(DAY_TILES+"/{z}/{z},{y},{x}.jpg");$("day").classList.add("active");$("night").classList.remove("active");localStorage.setItem("la_map_layer_v2","day")};
 if(localStorage.getItem("la_map_layer_v2")==="night")$("night").click();else $("day").classList.add("active");
 $("export").onclick=()=>{const blob=new Blob([JSON.stringify({version:3,found:[...foundSet],favorites:[...favoriteSet],pins:myPins},null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="leonida-atlas-backup.json";a.click();URL.revokeObjectURL(a.href)};
 $("import").onclick=()=>$("importFile").click();
@@ -753,4 +754,42 @@ body.map-app .tool-dock button.active,body.map-app .tool-dock button:active{back
 body.map-app .search-results-panel{bottom:calc(88px + env(safe-area-inset-bottom))!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;width:min(520px,calc(100vw - 22px))!important;box-sizing:border-box!important}
 body.map-app .dock-search-panel{bottom:calc(88px + env(safe-area-inset-bottom))!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;width:min(520px,calc(100vw - 22px))!important;box-sizing:border-box!important}
 @media(min-width:761px){body.map-app .tool-dock{bottom:18px!important}body.map-app .search-results-panel,body.map-app .dock-search-panel{bottom:82px!important}}
+
+/* LEONIDA ATLAS — reference-style filter sheet */
+body.map-app .side .filter-panel{background:#f8f8f1;color:#26372b;border:1px solid #dfe5d8;border-radius:18px;box-shadow:0 8px 26px #17231b12}
+body.map-app .side .filter-panel h2,body.map-app .side .filter-panel .filter-panel-head h2{color:#26372b}
+body.map-app .side .filter-panel .muted,body.map-app .side .filter-panel-head p{color:#758273}
+body.map-app .side .filter-panel-head{padding:2px 0 12px;border-bottom:1px solid #e5e9df}
+body.map-app .side .show-all-kinds{background:#e8efe2;color:#435b43;border:1px solid #d4dfcc;font-weight:700}
+body.map-app .side .show-all-kinds.active{background:#dce9d3;color:#294a31;border-color:#b9cfad}
+body.map-app .side .filter-options{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px 0 4px}
+body.map-app .side .filter-option-label{grid-column:1/-1;color:#647362;font-size:11px;font-weight:700;margin:0}
+body.map-app .side .filter-select{grid-column:1/-1;width:100%;background:#fff;color:#304032;border:1px solid #dce4d6;border-radius:11px}
+body.map-app .side .filter-layer-switch{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:4px;background:#edf1e8;border:1px solid #e0e7db;border-radius:12px}
+body.map-app .side .filter-layer-switch button{background:transparent;color:#687765;border:0;border-radius:9px;padding:9px}
+body.map-app .side .filter-layer-switch button.active{background:#fff;color:#2e4b34;box-shadow:0 1px 5px #20351d18;font-weight:700}
+body.map-app .side .filter-check{display:flex;align-items:center;gap:8px;min-height:39px;padding:8px 9px;background:#fff;border:1px solid #e2e8de;border-radius:10px;color:#425342;font-size:11px}
+body.map-app .side .filter-check input{accent-color:#557d4e;flex:none}
+body.map-app .side .category-search{width:100%;margin:12px 0 8px;background:#fff;color:#2d3e30;border:1px solid #dce4d6;border-radius:11px}
+body.map-app .side .category-search::placeholder{color:#9aa596}
+body.map-app .side .active-filter-label{background:#edf3e8;color:#526b4c;border:1px solid #dfe8d7;border-radius:10px;padding:9px 11px}
+body.map-app .side .filter-group{margin:8px 0 10px;padding:5px;background:#fff;border:1px solid #e3e9df;border-radius:13px}
+body.map-app .side .filter-group-head{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 9px;background:transparent;border:0;border-radius:9px;color:#304332;text-align:left}
+body.map-app .side .filter-group-title{font-size:12px;font-weight:750}
+body.map-app .side .filter-group-meta{display:flex;align-items:center;gap:7px;color:#71806d;font-size:10px;white-space:nowrap}
+body.map-app .side .filter-group-meta i{display:grid;place-items:center;width:22px;height:22px;background:#edf2e9;border-radius:50%;font-style:normal;color:#526c4b;font-size:13px}
+body.map-app .side .filter-kind-grid{padding:3px 4px 5px;gap:6px}
+body.map-app .side .filter-kind{grid-template-columns:22px minmax(0,1fr) auto;min-height:43px;padding:8px 7px;background:#f7f8f3;border:1px solid #e6ebdf;border-radius:10px;color:#40503f}
+body.map-app .side .filter-kind b{font-size:10px;color:#40503f}
+body.map-app .side .filter-kind small{font-size:9px;color:#83907d}
+body.map-app .side .filter-kind.selected{background:#e5efdf;border:1px solid #9dbb91;box-shadow:inset 0 0 0 1px #b4cda9}
+body.map-app .side .filter-kind.selected b{color:#294c2e}
+body.map-app .side .reset-filter{width:100%;margin-top:8px;background:#edf1e9;color:#52634f;border:1px solid #dce4d7;border-radius:11px}
+body.map-app .map-credit{background:#263b2b;color:#edf3e8}
+@media(max-width:760px){
+ body.map-app.filters-open .side .panel.filter-panel{padding:12px 10px 16px;background:#f8f8f1;border-radius:16px}
+ body.map-app.filters-open .side .filter-options{gap:7px}
+ body.map-app.filters-open .side .filter-check{font-size:10px;padding:7px}
+ body.map-app.filters-open .side .filter-kind-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
 </style>
