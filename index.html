@@ -168,6 +168,22 @@ body.map-app #progress.progress-overlay .panel,body.map-app #about.about-overlay
 body.map-app #progress.progress-overlay .notes-head,body.map-app #about.about-overlay .notes-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
 .progress-bar{height:10px;border-radius:20px;background:#273a43;overflow:hidden;margin:10px 0 16px}.progress-bar>span{display:block;height:100%;background:#9ed7c5;border-radius:20px;transition:width .2s}
 
+
+/* Mobile filter sheet: keep the map visible and avoid covering the whole screen */
+@media(max-width:760px){
+ body.map-app.filters-open::before{content:"";position:fixed;inset:0;z-index:2350;background:rgba(3,9,14,.34);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+ body.map-app.filters-open .side{display:block;position:fixed;z-index:2400;left:0;right:0;top:auto;bottom:0;width:100%;height:min(76dvh,720px);max-height:76dvh;overflow:auto;overscroll-behavior:contain;padding:22px 12px calc(18px + env(safe-area-inset-bottom));border:1px solid #526675;border-bottom:0;border-radius:23px 23px 0 0;background:rgba(15,26,36,.94);box-shadow:0 -16px 48px rgba(0,0,0,.42);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)}
+ body.map-app.filters-open .side:before{content:"";position:absolute;top:8px;left:calc(50% - 22px);width:44px;height:4px;border-radius:9px;background:#81949e;opacity:.8}
+ body.map-app.filters-open .side-head{position:sticky;top:-22px;margin:-10px -12px 10px;padding:17px 12px 11px;background:rgba(24,39,53,.96);border-radius:20px 20px 0 0}
+ body.map-app.filters-open .side .panel{background:rgba(23,37,48,.9)}
+ body.map-app.filters-open nav,body.map-app.filters-open .tool-dock{display:none!important}
+ body.map-app.filters-open .map-brand{display:none!important}
+ body.map-app.filters-open .leaflet-control-attribution{opacity:.55}
+ body.map-app .tool-dock{bottom:calc(76px + env(safe-area-inset-bottom))}
+ body.map-app nav{bottom:calc(8px + env(safe-area-inset-bottom))}
+ body.map-app .map-brand{display:none!important}
+ body.map-app .leaflet-control-attribution{left:6px!important;right:auto!important;bottom:calc(70px + env(safe-area-inset-bottom))!important;max-width:145px;white-space:normal;font-size:8px!important;line-height:1.2}
+}
 </style>
 </head>
 <body class="map-app">
@@ -385,12 +401,13 @@ document.querySelectorAll("[data-tool]").forEach(btn=>btn.addEventListener("clic
  if(action==="layers"){const layerButton=$("night").classList.contains("active")?$("day"):$("night");layerButton.click();}
 }));
 
-document.addEventListener("keydown",e=>{if(e.key==="Escape"){setFiltersOpen(false);closePanels()}});
+let filterTouchStartY=0;const filterSheet=$(".side");filterSheet.addEventListener("touchstart",e=>{filterTouchStartY=e.touches[0]?.clientY||0},{passive:true});filterSheet.addEventListener("touchend",e=>{const endY=e.changedTouches[0]?.clientY||0;if(endY-filterTouchStartY>110&&filterTouchStartY<window.innerHeight*.42)setFiltersOpen(false)},{passive:true});
+ document.addEventListener("keydown",e=>{if(e.key==="Escape"){setFiltersOpen(false);closePanels()}});
 window.addEventListener("orientationchange",()=>setTimeout(()=>map.invalidateSize({animate:false}),300));
 window.addEventListener("resize",()=>setTimeout(()=>map.invalidateSize({animate:false}),100));
 
 tiles=L.tileLayer(BASE+"/tiles/night/{z}/{z},{y},{x}.webp",{tileSize:256,maxNativeZoom:5,noWrap:true, minZoom:-2,attribution:'<a href="https://github.com/fbritoferreira/gta6" target="_blank">Open GTA 6 Map</a> · CC BY 4.0'}).addTo(map);
-const clusterLayer=opts=>typeof L.markerClusterGroup==="function"?L.markerClusterGroup(opts):L.layerGroup();const pinLayer=clusterLayer({maxClusterRadius:42,disableClusteringAtZoom:4,showCoverageOnHover:false,spiderfyOnMaxZoom:true,iconCreateFunction:c=>L.divIcon({html:'<div style="background:#263b2b;color:#f2f7ef;border:2px solid #b9d59b;border-radius:50%;width:36px;height:36px;display:grid;place-items:center;font-weight:700;font-size:11px;box-shadow:0 2px 6px #0009">'+c.getChildCount()+'</div>',className:"",iconSize:[36,36]})}).addTo(map),placeLayer=clusterLayer({maxClusterRadius:48,disableClusteringAtZoom:4,showCoverageOnHover:false,iconCreateFunction:c=>L.divIcon({html:'<div style="background:#193b2a;color:#fff;border:2px solid #8bc69b;border-radius:50%;width:34px;height:34px;display:grid;place-items:center;font-size:11px;font-weight:700">'+c.getChildCount()+'</div>',className:"",iconSize:[34,34]})}).addTo(map);
+const clusterLayer=opts=>typeof L.markerClusterGroup==="function"?L.markerClusterGroup(opts):L.layerGroup();const pinLayer=clusterLayer({maxClusterRadius:28,disableClusteringAtZoom:3,showCoverageOnHover:false,spiderfyOnMaxZoom:true,iconCreateFunction:c=>L.divIcon({html:'<div style="background:#263b2b;color:#f2f7ef;border:2px solid #b9d59b;border-radius:50%;width:30px;height:30px;display:grid;place-items:center;font-weight:700;font-size:10px;box-shadow:0 2px 6px #0009">' + c.getChildCount() + '</div>',className:"",iconSize:[30,30]})}).addTo(map),placeLayer=clusterLayer({maxClusterRadius:30,disableClusteringAtZoom:3,showCoverageOnHover:false,spiderfyOnMaxZoom:true,iconCreateFunction:c=>L.divIcon({html:'<div style="background:#193b2a;color:#fff;border:2px solid #8bc69b;border-radius:50%;width:28px;height:28px;display:grid;place-items:center;font-size:10px;font-weight:700">' + c.getChildCount() + '</div>',className:"",iconSize:[28,28]})}).addTo(map);
 function updateStats(){const all=trackedLocations(),n=all.filter(isLocationFound).length;$("found").textContent=n;$("percent").textContent=all.length?Math.round(n/all.length*100)+"%":"0%";$("total").textContent=locations.length+places.length}
 function pointPopup(x,sourceLabel,isFound){
  const detail=ruText(x.description||x.note||"");
