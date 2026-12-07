@@ -331,7 +331,7 @@ button:active{transform:translateY(1px)}
 <aside class="side"><div class="side-head"><div class="sheet-grabber" id="filterDragHandle" aria-label="Потяните вниз, чтобы закрыть"></div><div class="filter-head-row"><div><strong>Фильтры карты</strong><small>Выберите категории и типы объектов</small></div><button id="closeFilters" type="button" aria-label="Закрыть фильтры">✕</button></div></div>
 <div class="panel filter-panel">
 <div class="filter-panel-head"><div><h2>Категории и объекты</h2><p class="muted">Можно выбрать несколько категорий и типов</p></div><button id="showAllKinds" type="button" class="show-all-kinds active">Все</button></div>
-<div class="filter-options"><label class="filter-option-label" for="region">Район карты</label><select id="region" aria-label="Район карты" class="filter-select"><option value="">Все районы</option></select><div class="filter-layer-switch" aria-label="Слой карты"><button id="day" type="button" class="active">☀️ День</button><button id="night" type="button">🌙 Ночь</button></div><label class="filter-check"><input type="checkbox" id="showPlaces"><span>Дополнительные интересные места</span></label><label class="filter-check"><input type="checkbox" id="hideFound"><span>Скрывать найденное</span></label><label class="filter-check"><input type="checkbox" id="favoritesOnly"><span>Только избранное</span></label></div><input id="categorySearch" class="category-search" type="search" placeholder="Поиск категории…">
+<div class="filter-options"><label class="filter-option-label" for="region">Район карты</label><select id="region" aria-label="Район карты" class="filter-select"><option value="">Все районы</option></select><div class="filter-layer-switch" aria-label="Слой карты"><button id="day" type="button" class="active">☀️ День</button><button id="night" type="button">🌙 Ночь</button></div><label class="filter-check"><input type="checkbox" id="showPlaces"><span>Дополнительные интересные места</span></label><label class="filter-check"><input type="checkbox" id="hideFound"><span>Скрывать найденное</span></label><label class="filter-check"><input type="checkbox" id="foundOnly"><span>Показывать только найденное</span></label><label class="filter-check"><input type="checkbox" id="favoritesOnly"><span>Только избранное</span></label></div><input id="categorySearch" class="category-search" type="search" placeholder="Поиск категории…">
 <div id="activeFilterLabel" class="active-filter-label">Показаны все игровые объекты</div>
 <div id="legend" class="filter-catalog"><p class="muted">Загрузка каталога…</p></div>
 <button id="reset" class="reset-filter">Сбросить выбор</button></div>
@@ -475,13 +475,13 @@ function groupKeyFor(x){
 }
 const collapsedFilterGroups=new Set(["activities","crime","weapons","transport","services","leisure","locations","other"]);
 const filterGroups=[
- {key:"collectibles",label:"Коллекционные предметы",icon:"🎁"},
- {key:"activities",label:"Занятия и испытания",icon:"🏁"},
- {key:"crime",label:"Криминал и ограбления",icon:"🔐"},
- {key:"weapons",label:"Оружие и экипировка",icon:"🔫"},
+ {key:"collectibles",label:"Исследования и коллекции",icon:"🎁"},
+ {key:"activities",label:"Задания и события",icon:"🏁"},
+ {key:"crime",label:"Ограбления и криминал",icon:"🔐"},
+ {key:"weapons",label:"Оружие",icon:"🔫"},
  {key:"transport",label:"Транспорт",icon:"🚗"},
- {key:"services",label:"Магазины и услуги",icon:"🛍️"},
- {key:"leisure",label:"Спорт, отдых и природа",icon:"🌴"},
+ {key:"services",label:"Полезные места",icon:"🛍️"},
+ {key:"leisure",label:"Развлечения и природа",icon:"🌴"},
  {key:"locations",label:"Места и ориентиры",icon:"📍"},
  {key:"other",label:"Прочие находки",icon:"🧭"}
 ];
@@ -552,9 +552,9 @@ map.on("popupopen",e=>{const root=e.popup.getElement();const foundBtn=root?.quer
 function draw(){
 nearbyLayer.clearLayers();if(!map.hasLayer(pinLayer))pinLayer.addTo(map);if(!map.hasLayer(placeLayer))placeLayer.addTo(map);
 pinLayer.clearLayers();placeLayer.clearLayers();markers=[];placeMarkers=[];const pinBatch=[],placeBatch=[];
-const reg=$("region").value,q=$("search").value.trim().toLowerCase(),hide=$("hideFound").checked,onlyFavorites=$("favoritesOnly").checked;
+const reg=$("region").value,q=$("search").value.trim().toLowerCase(),hide=$("hideFound").checked,onlyFound=$("foundOnly").checked,onlyFavorites=$("favoritesOnly").checked;
 const showPins=$("showPins").checked,showPlaces=$("showPlaces").checked;
-const matching=locations.filter(x=>(!activeKinds.size||activeKinds.has(filterKindFor(x)))&&(!reg||x.district===reg||x.area===reg)&&(!hide||!isLocationFound(x))&&(!onlyFavorites||isFavoriteLocation(x))&&(!q||[x.name,x.type,displayName(x),titleKind(x.kind),areaRu(x.district),areaRu(x.area),ruText(x.description),ruText(x.note)].join(" ").toLowerCase().includes(q)));
+const matching=locations.filter(x=>(!activeKinds.size||activeKinds.has(filterKindFor(x)))&&(!reg||x.district===reg||x.area===reg)&&(!hide||!isLocationFound(x))&&(!onlyFound||isLocationFound(x))&&(!onlyFavorites||isFavoriteLocation(x))&&(!q||[x.name,x.type,displayName(x),titleKind(x.kind),areaRu(x.district),areaRu(x.area),ruText(x.description),ruText(x.note)].join(" ").toLowerCase().includes(q)));
 if(showPins)for(const x of matching){if(!Number.isFinite(+x.x)||!Number.isFinite(+x.y))continue;
 const detail=ruText(x.description||x.note||"");
 const sourceLabel=x.source==="gtadb"?"Источник: GTADB · лицензия CC BY 4.0":x.source==="gtavimap"?"Источник: GTAVIMap":x.source==="gta6help"?"Источник: GTA6Help · лицензия CC BY 4.0":"Источник: Open GTA 6 Map · лицензия CC BY 4.0";
@@ -563,7 +563,7 @@ const m=L.marker([-Number(x.y),Number(x.x)],{icon:makeIcon(x),opacity:found?.48:
 m.bindPopup(pointPopup(x,sourceLabel,found));
 if(showPins)pinBatch.push(m);markers.push({item:x,marker:m});
 }
-const matchedPlaces=showPlaces?places.filter(x=>(!activeKinds.size)&&(!reg||x.district===reg||x.area===reg)&&(!onlyFavorites||isFavoriteLocation(x))&&(!q||[x.name,displayName(x),ruText(x.area),ruText(x.district),ruText(x.real_life)].join(" ").toLowerCase().includes(q))):[];
+const matchedPlaces=showPlaces&&!onlyFound?places.filter(x=>(!activeKinds.size)&&(!reg||x.district===reg||x.area===reg)&&(!onlyFavorites||isFavoriteLocation(x))&&(!q||[x.name,displayName(x),ruText(x.area),ruText(x.district),ruText(x.real_life)].join(" ").toLowerCase().includes(q))):[];
 for(const x of matchedPlaces){if(!Number.isFinite(+x.x)||!Number.isFinite(+x.y))continue;
 const m=L.marker([-Number(x.y),Number(x.x)],{icon:placeIcon()});
 m.bindPopup(pointPopup(x,"Источник: каталог именованных мест",null));
@@ -660,8 +660,8 @@ $("categorySearch").addEventListener("input",renderLegend);
 $("clearSearch").addEventListener("click",()=>{$("search").value="";$("clearSearch").classList.remove("visible");draw();$("search").focus()});
 $("search").addEventListener("input",()=>{const has=!!$("search").value.trim();$("clearSearch").classList.toggle("visible",has);if(!has)$("results").classList.add("hidden")});
 $("results").addEventListener("click",e=>{if(e.target.closest("#closeSearchResults"))$("results").classList.add("hidden")});
-let searchDrawTimer=0; $("search").addEventListener("input",()=>{clearTimeout(searchDrawTimer);searchDrawTimer=setTimeout(draw,180)});["region","hideFound","favoritesOnly"].forEach(id=>$(id).addEventListener("change",draw));$("showPins").addEventListener("change",()=>{if($("showPins").checked)ensureExternalCatalog();draw()});$("showPlaces").addEventListener("change",()=>{if($("showPlaces").checked)ensurePlacesCatalog();draw()});
-$("reset").onclick=()=>{$("search").value="";activeKinds.clear();$("categorySearch").value="";$("region").value="";$("hideFound").checked=false;$("favoritesOnly").checked=false;renderLegend();draw()};
+let searchDrawTimer=0; $("search").addEventListener("input",()=>{clearTimeout(searchDrawTimer);searchDrawTimer=setTimeout(draw,180)});["region","hideFound","foundOnly","favoritesOnly"].forEach(id=>$(id).addEventListener("change",draw));$("showPins").addEventListener("change",()=>{if($("showPins").checked)ensureExternalCatalog();draw()});$("showPlaces").addEventListener("change",()=>{if($("showPlaces").checked)ensurePlacesCatalog();draw()});
+$("reset").onclick=()=>{$("search").value="";activeKinds.clear();$("categorySearch").value="";$("region").value="";$("hideFound").checked=false;$("foundOnly").checked=false;$("favoritesOnly").checked=false;renderLegend();draw()};
 $("night").onclick=()=>{tiles.setUrl(BASE+"/tiles/night/{z}/{z},{y},{x}.webp");$("night").classList.add("active");$("day").classList.remove("active");localStorage.setItem("la_map_layer_v2","night")};
 $("day").onclick=()=>{tiles.setUrl(BASE+"/tiles/day/{z}/{z},{y},{x}.webp");$("day").classList.add("active");$("night").classList.remove("active");localStorage.setItem("la_map_layer_v2","day")};
 if(localStorage.getItem("la_map_layer_v2")==="night")$("night").click();else $("day").classList.add("active");
