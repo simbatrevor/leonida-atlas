@@ -230,14 +230,14 @@ function dedupeLocations(input){
    }
   }
   if(found){
-   const existing=found,keepId=existing.id,existingId=existing.id,wasFound=foundSet.has(existingId)||foundSet.has(item.id);
+   const existing=found,keepId=existing.id,existingId=existing.id,itemId=item.id,wasFound=foundSet.has(existingId)||foundSet.has(itemId);
    const winner=locationQuality(item)>locationQuality(existing)?item:existing;
    const loser=winner===item?existing:item;
    const merged={...loser,...winner};
    Object.assign(winner,merged);
    winner.id=keepId;
-   winner.sourceIds=[...new Set([...(existing.sourceIds||[]),...(item.sourceIds||[]),existingId,item.id].filter(Boolean))];
-   if(wasFound){foundSet.add(keepId);if(item.id)foundSet.add(item.id)}
+   winner.sourceIds=[...new Set([...(existing.sourceIds||[]),...(item.sourceIds||[]),existingId,itemId].filter(Boolean))];
+   if(wasFound){foundSet.add(keepId);if(itemId)foundSet.add(itemId)}
    const at=out.indexOf(existing);if(at>=0)out[at]=winner;
    for(const arr of cells.values()){const j=arr.indexOf(existing);if(j>=0)arr[j]=winner}
   }else{
