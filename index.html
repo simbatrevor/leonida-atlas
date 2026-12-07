@@ -477,7 +477,7 @@ function renderLegend(){
   if(key!=="other"){if(opening)collapsedFilterGroups.delete(key);else collapsedFilterGroups.add(key);}
  }));
  const active=[...activeKinds];
- $("activeFilterLabel").textContent=active.length?"Выбрано типов: "+active.length+" · "+active.slice(0,3).map(k=>byKind.get(k)?.label||titleKind(k)).join(", ")+(active.length>3?" и ещё "+(active.length-3):""):"Показаны все игровые объекты";
+ $("activeFilterLabel").textContent=active.length?"Выбрано типов: "+active.length+" · "+active.slice(0,3).map(k=>byKind.get(k)?.label||titleKind(k)).join(", ")+(active.length>3?" и ещё "+(active.length-3):""):($("showPins").checked?"Показаны все игровые объекты":"Метки скрыты — нажмите «Показать все»");
  const showingAll=!active.length&&$("showPins").checked;
  $("showAllKinds").classList.toggle("active",showingAll);
  $("showAllKinds").textContent=showingAll?"Скрыть все":"Показать все";
@@ -489,7 +489,7 @@ map.setView([-512,512],0);
 function setFiltersOpen(open){document.body.classList.toggle("filters-open",!!open);const legacy=$("filtersToggle"),dock=document.querySelector('[data-tool="filters"]');if(legacy)legacy.setAttribute("aria-expanded",String(!!open));if(dock){dock.setAttribute("aria-expanded",String(!!open));dock.classList.toggle("active",!!open)}setTimeout(()=>map.invalidateSize({animate:false}),140)}
 function setMapFullscreen(on){document.body.classList.toggle("map-app",!!on);if(!on)setFiltersOpen(false);$("fullscreenToggle").textContent=on?"↙ Обычный вид":"⛶ На весь экран";$("fullscreenToggle").setAttribute("aria-pressed",String(!!on));requestAnimationFrame(()=>{map.invalidateSize({animate:false});setTimeout(()=>map.invalidateSize({animate:false}),250)})}
 $("fullscreenToggle").addEventListener("click",()=>setMapFullscreen(!document.body.classList.contains("map-app")));
-$("filtersToggle").addEventListener("click",()=>setFiltersOpen(!document.body.classList.contains("filters-open")));
+
 $("closeFilters").addEventListener("click",()=>setFiltersOpen(false));
 document.querySelectorAll("[data-tool]").forEach(btn=>btn.addEventListener("click",()=>{
  const action=btn.dataset.tool;
