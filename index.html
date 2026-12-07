@@ -100,7 +100,7 @@ body.map-fullscreen .mapnote{display:none}
 <section id="maptab">
 <div class="toolbar">
 <input id="search" placeholder="Поиск: место, предмет, активность…">
-<select id="category"><option value="">Все категории</option></select>
+<select id="category" aria-label="Группа объектов"><option value="">Все группы объектов</option><option value="collectibles">Коллекционные предметы</option><option value="activities">Занятия и испытания</option><option value="crime">Криминал и ограбления</option><option value="places">Места и службы</option><option value="other">Прочие находки</option></select>
 <select id="region"><option value="">Все районы</option></select>
 <button id="reset">Сбросить</button>
 </div>
@@ -217,7 +217,7 @@ async function load(){
 try{
 const [a,b,c,pins]=await Promise.all([fetch(BASE+"/data/locations.json").then(r=>{if(!r.ok)throw Error("locations");return r.json()}),fetch(BASE+"/data/places.json").then(r=>r.json()),fetch(BASE+"/data/categories.json").then(r=>r.json()),fetch(BASE+"/icons/pins/index.json").then(r=>r.json()).catch(()=>[])]);
 locations=a;places=b;cats=c;pinSet=new Set(pins);(cats.kinds||[]).forEach(x=>catMeta[x.key]=x);
-const catList=cats.kinds||[];catList.forEach(x=>{if(x.key)$("category").add(new Option(titleKind(x.key),x.key))});
+const catList=cats.kinds||[];
 let extStatus="";
 try{
 const raw=await fetch("https://gta6help.com/map/data/places.json").then(r=>{if(!r.ok)throw Error("external data");return r.json()});
