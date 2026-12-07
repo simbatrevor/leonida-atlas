@@ -310,6 +310,34 @@ body.map-app .leaflet-control-attribution{display:none!important}
 button,.panel,.side,.tool-dock,.map-actions button,.filter-kind,.result{transition:background-color .16s ease,border-color .16s ease,color .16s ease,opacity .16s ease,transform .16s ease}
 button:active{transform:translateY(1px)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+/* Карточка объекта — компактная структура с приоритетом названия и изображения */
+.leaflet-popup-content-wrapper{border:1px solid #405344!important;border-radius:16px!important;box-shadow:0 12px 34px #0008!important}
+.leaflet-popup-content{margin:13px 15px!important;width:min(280px,calc(100vw - 76px))!important}
+.point-card{max-width:100%;line-height:1.45;color:#edf3e9}
+.point-card-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px}
+.point-category{display:inline-flex;align-items:center;padding:4px 8px;border-radius:20px;background:#293b2e;color:#c5dcb6;font-size:10px;font-weight:700}
+.point-status{font-size:10px;font-weight:700;color:#e5c27c}
+.point-status.is-found{color:#9ed6a4}
+.point-name{font-size:16px;line-height:1.25;margin:0 0 9px;color:#fff}
+.point-photo{width:100%;height:142px;max-height:142px;object-fit:cover;border-radius:10px;margin:0 0 10px;background:#26382c}
+.point-no-photo{height:74px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:linear-gradient(135deg,#26382c,#1d2c22);border:1px solid #394d3d;border-radius:10px;color:#a8b8a7;margin:0 0 10px}
+.point-no-photo span{font-size:24px}.point-no-photo small{font-size:10px}
+.point-area,.point-real{display:flex;justify-content:space-between;gap:10px;font-size:11px;padding:5px 0;border-bottom:1px solid #35463a}
+.point-area span,.point-real span{color:#a7b5a5}.point-area b,.point-real b{text-align:right;font-weight:650}
+.point-howto{margin-top:10px;padding:9px 10px;background:#24352a;border-radius:10px}
+.point-howto>b{font-size:11px;color:#c5dcb6}.point-detail{font-size:11px;line-height:1.5;margin:5px 0 0;color:#e0e9dd;max-height:150px;overflow:auto}
+.point-howto-empty .point-detail{color:#9eae9c}
+.point-card-footer{margin-top:9px;display:flex;flex-direction:column;gap:4px}
+.point-card .source-tag{align-self:flex-start;margin:0;color:#b9d59b;border-color:#405744}
+.point-confidence{font-size:9px;color:#a6b29f;line-height:1.35;margin:0}
+.point-source{display:inline-block;margin-top:8px;color:#b9d59b;font-size:11px;font-weight:650;text-decoration:none}
+.point-actions{display:flex;gap:7px;margin-top:10px}
+.point-actions button{flex:1;min-width:0;border:1px solid #526653;border-radius:9px;padding:8px 7px;font-size:11px;font-weight:650;background:#293b2e;color:#edf3e9}
+.point-actions .point-favorite[aria-pressed="true"]{border-color:#b56b91;color:#f0b4d0;background:#432b39}
+.point-actions .point-found{background:#dcebd4;color:#263c2b;border-color:#c3d9b8}
+@media(max-width:420px){.leaflet-popup-content{margin:11px 12px!important}.point-photo{height:126px;max-height:126px}}
+
 </style>
 </head>
 <body class="map-app">
@@ -542,12 +570,16 @@ function updateStats(){const all=trackedLocations(),n=all.filter(isLocationFound
 function pointPopup(x,sourceLabel,isFound){
  const detail=ruText(x.description||x.note||"");
  const area=areaRu(x.district||x.area||"Район не указан");
- const photo=x.screenshot?'<img class="point-photo" src="'+esc(BASE+"/"+x.screenshot)+'" alt="Изображение места" loading="lazy" onerror="this.hidden=true">':'<div class="point-no-photo">Изображение для этой точки в источнике отсутствует</div>';
+ const category=titleKind(x.kind||x.category);
+ const photo=x.screenshot?'<img class="point-photo" src="'+esc(BASE+"/"+x.screenshot)+'" alt="Изображение места" loading="lazy" onerror="this.hidden=true">':'<div class="point-no-photo"><span>⌖</span><small>Изображение пока не добавлено</small></div>';
  const sourceUrl=x.pageUrl||x.mapUrl||(x.id&&!String(x.id).startsWith("ext:")&&(x.screenshot||detail)?"https://fbritoferreira.github.io/gta6/l/"+encodeURIComponent(x.id)+"/":"");
  const confidence=x.confidence==="community"?"Положение отмечено сообществом; возможна погрешность.":"Координаты взяты из открытого картографического источника; точность зависит от первоисточника.";
  const real=x.realPlace||x.real_life||"";
- const howto=detail?'<div class="point-howto"><b>Как найти:</b><p class="point-detail">'+esc(detail)+'</p></div>':'<div class="point-howto"><b>Как найти:</b><p class="point-detail muted">Инструкция по поиску в источнике отсутствует.</p></div>';
- return '<div class="point-card"><b class="point-name">'+esc(displayName(x))+'</b>'+photo+'<div class="point-meta"><b>Категория:</b> '+esc(titleKind(x.kind||x.category))+'</div><div class="point-meta"><b>Местоположение:</b> '+esc(area)+'</div>'+howto+(real?'<div class="point-meta"><b>Реальный прототип:</b> '+esc(ruText(real))+'</div>':'')+'<div class="point-confidence">'+confidence+'</div><span class="source-tag">'+sourceLabel+'</span>'+(sourceUrl?'<p><a class="point-source" href="'+esc(sourceUrl)+'" target="_blank" rel="noopener">Открыть подробности в источнике</a></p>':'')+(x.id?'<div class="point-actions"><button type="button" data-favorite-id="'+esc(x.id)+'" aria-pressed="'+String(isFavoriteLocation(x))+'">'+(isFavoriteLocation(x)?"♥ В избранном":"♡ В избранное")+'</button>'+(isFound!==null?'<button type="button" data-found-id="'+esc(x.id)+'">'+(isFound?"Снять отметку":"Отметить найденным")+'</button>':'')+'</div>':'')+'</div>';
+ const howto=detail?'<section class="point-howto"><b>Как найти</b><p class="point-detail">'+esc(detail)+'</p></section>':'<section class="point-howto point-howto-empty"><b>Как найти</b><p class="point-detail">Подробная инструкция для этой точки пока отсутствует.</p></section>';
+ const status=isFound===null?'':('<span class="point-status '+(isFound?'is-found':'')+'">'+(isFound?'✓ Найдено':'Не найдено')+'</span>');
+ const favorite=x.id?'<button type="button" class="point-favorite" data-favorite-id="'+esc(x.id)+'" aria-pressed="'+String(isFavoriteLocation(x))+'">'+(isFavoriteLocation(x)?"♥ В избранном":"♡ В избранное")+'</button>':'';
+ const found=x.id&&isFound!==null?'<button type="button" class="point-found" data-found-id="'+esc(x.id)+'">'+(isFound?"Снять отметку":"Отметить найденным")+'</button>':'';
+ return '<article class="point-card"><div class="point-card-top"><span class="point-category">'+esc(category)+'</span>'+status+'</div><b class="point-name">'+esc(displayName(x))+'</b>'+photo+'<div class="point-meta point-area"><span>Район</span><b>'+esc(area)+'</b></div>'+howto+(real?'<div class="point-meta point-real"><span>Реальный прототип</span><b>'+esc(ruText(real))+'</b></div>':'')+'<div class="point-card-footer"><span class="source-tag">'+sourceLabel+'</span><span class="point-confidence">'+confidence+'</span></div>'+(sourceUrl?'<a class="point-source" href="'+esc(sourceUrl)+'" target="_blank" rel="noopener">Подробности об объекте ↗</a>':'')+(favorite||found?'<div class="point-actions">'+favorite+found+'</div>':'')+'</article>';
 }
 map.on("popupopen",e=>{const root=e.popup.getElement();const foundBtn=root?.querySelector("[data-found-id]");if(foundBtn)foundBtn.addEventListener("click",()=>window.toggleFound?.(foundBtn.dataset.foundId));const favoriteBtn=root?.querySelector("[data-favorite-id]");if(favoriteBtn)favoriteBtn.addEventListener("click",()=>window.toggleFavorite?.(favoriteBtn.dataset.favoriteId))});
 function draw(){
