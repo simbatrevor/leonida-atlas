@@ -297,7 +297,7 @@ extStatus="; дополнительно загружено "+externalCount+" т�
 }catch(e){extStatus="; дополнительный каталог временно недоступен"}
 const known=new Set(catList.map(x=>x.key));
 [...new Set(locations.map(x=>x.kind).filter(k=>!known.has(k)))].forEach(k=>{const sample=locations.find(x=>x.kind===k),label=ruText(sample?.type||titleKind(k));catMeta[k]={key:k,name:label,group:sample?.group||"Other",icon:emojiFor(k,sample?.type),colour:"#a8c7e0"}});
-const regionValues=[...new Set([...locations,...places].map(x=>x.district||x.area).filter(Boolean))];const regions=regionValues.filter(v=>!/(?:\b(?:St|Street|Ave|Avenue|Dr|Drive|Blvd|Boulevard|Rd|Road|Hwy|Highway|Cswy|Causeway|Cir|Circle|Ln|Lane|Pkwy|Parkway)\b|\bRoute\s*\\d)/i.test(String(v))).sort((a,b)=>ruText(a).localeCompare(ruText(b),"ru"));
+const regionValues=[...new Set([...locations,...places].map(x=>x.district||x.area).filter(Boolean))];const regions=regionValues.filter(v=>!/(?:\b(?:St|Street|Ave|Avenue|Dr|Drive|Blvd|Boulevard|Rd|Road|Hwy|Highway|Cswy|Causeway|Cir|Circle|Ln|Lane|Pkwy|Parkway)\b|\bRoute\s*\d)/i.test(String(v))).sort((a,b)=>ruText(a).localeCompare(ruText(b),"ru"));
 regions.forEach(x=>$("region").add(new Option(areaRu(x),x)));renderTypeOptions();
 $("loadStatus").textContent="Каталог: "+locations.length+" объектов, "+places.length+" названных мест"+extStatus+". Значки и группировка включены.";
 updateStats();renderLegend();draw();renderProgress();renderNotes();renderUserPins();
