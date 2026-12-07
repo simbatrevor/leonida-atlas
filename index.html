@@ -391,7 +391,7 @@ const extAlias={"meteorites":"meteorite","cocaine-flamingos":"flamingo","casual-
 Object.assign(extAlias,{"scoop-container":"scoop-container","luxury-watch":"luxury-watch","car-meet":"car-meet","doubloon":"treasure","bret-target-decks":"bret","unique-weapons":"unique-weapon","rare-animals":"rare-animal","contacts":"contact","towable-atms":"towatm","arcade":"arcade","fishing":"fishing","underwater":"underwater"});
 
 const store=JSON.parse(localStorage.getItem("la_progress_v2")||"{}");
-let locations=[],places=[],cats=[],markers=[],placeMarkers=[],map,tiles,myPins=JSON.parse(localStorage.getItem("la_pins")||"[]"),pinSet=new Set(),catMeta={},externalCount=0,externalLoaded=false,externalPromise=null,placesLoaded=false,placesPromise=null;
+let locations=[],places=[],cats=[],districtData=[],markers=[],placeMarkers=[],map,tiles,myPins=JSON.parse(localStorage.getItem("la_pins")||"[]"),pinSet=new Set(),catMeta={},externalCount=0,externalLoaded=false,externalPromise=null,placesLoaded=false,placesPromise=null;
 let playerLocation=null,nearbyMode=false,nearbyEnabled=false,nearbyListMode=false,nearbyRequest=0,playerMarker=null;
 try{const savedLocation=JSON.parse(localStorage.getItem("la_player_location")||"null");if(savedLocation&&Number.isFinite(+savedLocation.lat)&&Number.isFinite(+savedLocation.lng))playerLocation={lat:+savedLocation.lat,lng:+savedLocation.lng}}catch(e){}
 let activeKinds=new Set();
@@ -695,7 +695,7 @@ async function ensureExternalCatalog(){
    const o={id:"ext:"+v.key,kind,group:v.group||"Other",x,y,name:v.name||v.categoryName,type:v.categoryName||v.category,description:v.note||"",note:v.note||"",area:v.area||v.near||"",district:v.area||v.near||"",source:v.source||"gta6help",confidence:v.confidence||"",external:true,category:v.category,mapUrl:v.mapUrl||"",pageUrl:v.pageUrl||"",realPlace:v.realPlace||"",realLat:v.realLat||null,realLng:v.realLng||null};
    locations.push(o);put(o);externalCount++;
   }
-  const before=locations.length;locations=dedupeLocations(locations);const merged=before-locations.length;
+  const before=locations.length;locations=dedupeLocations(locations);applyDistricts(locations,districtData);const merged=before-locations.length;
   const known=new Set((cats.kinds||[]).map(x=>x.key));
   [...new Set(locations.map(x=>x.kind).filter(k=>!known.has(k)))].forEach(k=>{const sample=locations.find(x=>x.kind===k),label=ruText(sample?.type||titleKind(k));catMeta[k]={key:k,name:label,group:sample?.group||"Other",icon:emojiFor(k,sample?.type),colour:"#a8c7e0"}});
   populateRegions();externalLoaded=true;$("loadStatus").textContent="Каталог: "+locations.length+" игровых объектов; расширенный источник добавил "+externalCount+" точек. Объединено точных дублей: "+merged+".";
@@ -703,14 +703,35 @@ async function ensureExternalCatalog(){
  }catch(e){$("loadStatus").textContent="Основная карта загружена; расширенный каталог временно недоступен.";externalPromise=null}})();
  return externalPromise;
 }
+function pointInDistrictRing(x,y,ring){
+ let inside=false;
+ for(let i=0,j=ring.length-1;i<ring.length;j=i++){
+  const a=ring[i],b=ring[j],xi=+a[0],yi=+a[1],xj=+b[0],yj=+b[1];
+  if(((yi>y)!==(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi)+xi))inside=!inside;
+ }
+ return inside;
+}
+function applyDistricts(items,regions){
+ const polygons=(regions||[]).map(d=>({name:d.name,rings:(d.rings||[]).map(r=>{const xs=r.map(p=>+p[0]),ys=r.map(p=>+p[1]);return {ring:r,minX:Math.min(...xs),maxX:Math.max(...xs),minY:Math.min(...ys),maxY:Math.max(...ys)}})}));
+ for(const item of items){
+  if(item.area||item.district||!Number.isFinite(+item.x)||!Number.isFinite(+item.y))continue;
+  const x=+item.x,y=+item.y,hits=new Set();
+  for(const polygon of polygons){
+   if(polygon.rings.some(r=>x>=r.minX&&x<=r.maxX&&y>=r.minY&&y<=r.maxY&&pointInDistrictRing(x,y,r.ring)))hits.add(polygon.name);
+   if(hits.size>1)break;
+  }
+  if(hits.size===1)item.district=[...hits][0];
+ }
+}
 async function load(){
  try{
-  const [a,c,pins]=await Promise.all([
+  const [a,c,pins,districts]=await Promise.all([
    fetch(BASE+"/data/locations.json").then(r=>{if(!r.ok)throw Error("locations");return r.json()}),
    fetch(BASE+"/data/categories.json").then(r=>{if(!r.ok)throw Error("categories");return r.json()}),
-   fetch(BASE+"/icons/pins/index.json").then(r=>r.json()).catch(()=>[])
+   fetch(BASE+"/icons/pins/index.json").then(r=>r.json()).catch(()=>[]),
+   fetch(BASE+"/data/districts.json").then(r=>r.ok?r.json():[]).catch(()=>[])
   ]);
-  locations=dedupeLocations(a.map(x=>({...x,kind:normalizeKind(x)})));cats=c;pinSet=new Set(pins);(cats.kinds||[]).forEach(x=>catMeta[x.key]=x);
+  districtData=Array.isArray(districts)?districts:[];locations=dedupeLocations(a.map(x=>({...x,kind:normalizeKind(x)})));applyDistricts(locations,districtData);cats=c;pinSet=new Set(pins);(cats.kinds||[]).forEach(x=>catMeta[x.key]=x);
   const known=new Set((cats.kinds||[]).map(x=>x.key));
   [...new Set(locations.map(x=>x.kind).filter(k=>!known.has(k)))].forEach(k=>{const sample=locations.find(x=>x.kind===k),label=ruText(sample?.type||titleKind(k));catMeta[k]={key:k,name:label,group:sample?.group||"Other",icon:emojiFor(k,sample?.type),colour:"#a8c7e0"}});
   populateRegions();renderTypeOptions();
