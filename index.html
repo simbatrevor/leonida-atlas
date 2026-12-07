@@ -353,7 +353,7 @@ button:active{transform:translateY(1px)}
 <div class="stat"><b id="percent">0%</b> прогресс</div>
 </div>
 <div class="layout">
-<div class="mapwrap"><div id="map"></div><div id="results" class="search-results-panel hidden"></div><a class="map-credit" href="https://github.com/rolux/gtadb.org" target="_blank" rel="noopener">YANIS V18 · GTADB · CC BY 4.0</a><div class="map-actions"><button id="fullscreenToggle" aria-label="Переключить режим карты">↙ Обычный вид</button><button id="nearbyListToggle" type="button" class="hidden" aria-pressed="false">Список</button></div>
+<div class="mapwrap"><div id="map"></div><div id="results" class="search-results-panel hidden"></div><a class="map-credit" href="https://map.gtadb.org/" target="_blank" rel="noopener">YANIS V18 · GTADB.ORG · CC BY 4.0</a><div class="map-actions"><button id="fullscreenToggle" aria-label="Переключить режим карты">↙ Обычный вид</button><button id="nearbyListToggle" type="button" class="hidden" aria-pressed="false">Список</button></div>
 <div class="quick-menu hidden" id="quickMenu"><button data-menu="progress">Мой прогресс</button><button data-menu="notes">Мои отметки</button><button data-menu="about">О проекте</button></div>
 <div class="dock-search-panel hidden" id="dockSearchPanel"><div class="search-input-wrap"><input id="search" type="search" placeholder="Найти место, объект или район…" autocomplete="off" aria-label="Поиск по карте"><button id="clearSearch" type="button" aria-label="Очистить поиск" title="Очистить">×</button></div></div><div class="tool-dock" role="toolbar" aria-label="Инструменты карты"><button type="button" data-tool="search" aria-expanded="false" aria-label="Поиск"><span>⌕</span><small>Поиск</small></button><button type="button" data-tool="filters" aria-expanded="false" aria-label="Фильтры"><span>☷</span><small>Фильтры</small></button><button type="button" data-tool="random" aria-label="Два интересных места"><span>✦</span><small>Интересное</small></button><button type="button" data-tool="more" aria-expanded="false" aria-label="Ещё"><span>•••</span><small>Ещё</small></button></div></div>
 <aside class="side"><div class="side-head"><div class="sheet-grabber" id="filterDragHandle" aria-label="Потяните вниз, чтобы закрыть"></div><div class="filter-head-row"><div><strong>Фильтры карты</strong><small>Выберите категории и типы объектов</small></div><button id="closeFilters" type="button" aria-label="Закрыть фильтры">✕</button></div></div>
@@ -696,9 +696,10 @@ $("search").addEventListener("input",()=>{const has=!!$("search").value.trim();$
 $("results").addEventListener("click",e=>{if(e.target.closest("#closeSearchResults"))$("results").classList.add("hidden")});
 let searchDrawTimer=0; $("search").addEventListener("input",()=>{clearTimeout(searchDrawTimer);searchDrawTimer=setTimeout(draw,180)});["region","hideFound","foundOnly","favoritesOnly"].forEach(id=>$(id).addEventListener("change",draw));$("showPins").addEventListener("change",()=>{if($("showPins").checked)ensureExternalCatalog();draw()});$("showPlaces").addEventListener("change",()=>{if($("showPlaces").checked)ensurePlacesCatalog();draw()});
 $("reset").onclick=()=>{$("search").value="";activeKinds.clear();$("categorySearch").value="";$("region").value="";$("hideFound").checked=false;$("foundOnly").checked=false;$("favoritesOnly").checked=false;renderLegend();draw()};
-$("night").onclick=()=>{tiles.setUrl(BASE+"/tiles/night/{z}/{z},{y},{x}.webp");$("night").classList.add("active");$("day").classList.remove("active");localStorage.setItem("la_map_layer_v2","night")};
-$("day").onclick=()=>{tiles.setUrl(DAY_TILES+"/{z}/{z},{y},{x}.jpg");$("day").classList.add("active");$("night").classList.remove("active");localStorage.setItem("la_map_layer_v2","day")};
-if(localStorage.getItem("la_map_layer_v2")==="night")$("night").click();else $("day").classList.add("active");
+function setMapAppearance(mode){const night=mode==="night";$("map").classList.toggle("map-night",night);$("night").classList.toggle("active",night);$("day").classList.toggle("active",!night);localStorage.setItem("la_map_layer_v2",night?"night":"day")}
+$("night").onclick=()=>setMapAppearance("night");
+$("day").onclick=()=>setMapAppearance("day");
+setMapAppearance(localStorage.getItem("la_map_layer_v2")==="night"?"night":"day");
 $("export").onclick=()=>{const blob=new Blob([JSON.stringify({version:3,found:[...foundSet],favorites:[...favoriteSet],pins:myPins},null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="leonida-atlas-backup.json";a.click();URL.revokeObjectURL(a.href)};
 $("import").onclick=()=>$("importFile").click();
 $("importFile").onchange=async e=>{try{const d=JSON.parse(await e.target.files[0].text());if(!Array.isArray(d.found)||!Array.isArray(d.pins)||(d.favorites!==undefined&&!Array.isArray(d.favorites)))throw Error();foundSet.clear();d.found.forEach(x=>foundSet.add(x));favoriteSet.clear();(d.favorites||[]).forEach(x=>favoriteSet.add(x));myPins=d.pins;localStorage.setItem("la_pins",JSON.stringify(myPins));save();draw();renderNotes();renderUserPins();alert("Резервная копия импортирована")}catch{alert("Файл резервной копии не распознан")}};
@@ -792,4 +793,8 @@ body.map-app .map-credit{background:#263b2b;color:#edf3e8}
  body.map-app.filters-open .side .filter-check{font-size:10px;padding:7px}
  body.map-app.filters-open .side .filter-kind-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+/* День и ночь используют одну геометрию YANIS V18; ночной режим меняет только тон тайлов. */
+#map.map-night .leaflet-tile{filter:brightness(.58) saturate(.72) hue-rotate(8deg) contrast(1.05)}
+#map.map-night{background:#101b22}
 </style>
