@@ -188,7 +188,7 @@ function updateStats(){const n=foundSet.size; $("found").textContent=n; $("perce
 function pointPopup(x,sourceLabel,isFound){
  const detail=ruText(x.description||x.note||"");
  const area=ruText(x.district||x.area||"Район не указан");
- const photo=x.screenshot?'<img class="point-photo" src="'+esc(BASE+"/"+x.screenshot)+'" alt="Изображение места" loading="lazy">':'<div class="point-no-photo">Изображение для этой точки в источнике отсутствует</div>';
+ const photo=x.screenshot?'<img class="point-photo" src="'+esc(BASE+"/"+x.screenshot)+'" alt="Изображение места" loading="lazy" onerror="this.hidden=true">':'<div class="point-no-photo">Изображение для этой точки в источнике отсутствует</div>';
  const sourceUrl=x.pageUrl||x.mapUrl||(x.id&&!String(x.id).startsWith("ext:")&&(x.screenshot||detail)?"https://fbritoferreira.github.io/gta6/l/"+encodeURIComponent(x.id)+"/":"");
  const confidence=x.confidence==="community"?"Положение отмечено сообществом; возможна погрешность.":"Координаты взяты из открытого картографического источника; точность зависит от первоисточника.";
  const real=x.realPlace||x.real_life||"";
@@ -244,7 +244,7 @@ const arr=buckets.get((Math.floor(x)+dx)+","+(Math.floor(y)+dy))||[];
 for(const old of arr){const dist=Math.hypot(old.x-x,old.y-y),sameName=String(old.name||"").toLowerCase().trim()===String(v.name||"").toLowerCase().trim(),sameKind=old.kind===kind;if(dist<.55&&(sameKind||sameName)){duplicate=true;break}}
 }
 if(duplicate)continue;
-const o={id:"ext:"+v.key,kind,group:v.group||"Other",x,y,name:v.name||v.categoryName,type:v.categoryName||v.category,description:v.note||"",note:v.note||"",area:v.area||v.near||"",district:v.area||v.near||"",source:v.source||"gta6help",external:true,category:v.category,mapUrl:v.mapUrl||"",pageUrl:v.pageUrl||"",realPlace:v.realPlace||""};
+const o={id:"ext:"+v.key,kind,group:v.group||"Other",x,y,name:v.name||v.categoryName,type:v.categoryName||v.category,description:v.note||"",note:v.note||"",area:v.area||v.near||"",district:v.area||v.near||"",source:v.source||"gta6help",confidence:v.confidence||"",external:true,category:v.category,mapUrl:v.mapUrl||"",pageUrl:v.pageUrl||"",realPlace:v.realPlace||"",realLat:v.realLat||null,realLng:v.realLng||null};
 locations.push(o);put(o);externalCount++;
 }
 extStatus="; дополнительно загружено "+externalCount+" точек из GTA6Help";
