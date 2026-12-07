@@ -339,6 +339,7 @@ button:active{transform:translateY(1px)}
 @media(max-width:420px){.leaflet-popup-content{margin:11px 12px!important}.point-photo{height:126px;max-height:126px}}
 
 .county-label-icon{background:transparent;border:0;pointer-events:none}.county-label{display:block;width:210px;color:#f1f5ed;font-size:12px;line-height:20px;font-weight:900;letter-spacing:.07em;text-align:center;white-space:nowrap;text-transform:uppercase;text-shadow:-1px -1px 0 #17251f,1px -1px 0 #17251f,-1px 1px 0 #17251f,1px 1px 0 #17251f,0 2px 6px #000;opacity:.86}@media(max-width:480px){.county-label{font-size:10px;letter-spacing:.04em;width:180px}}
+.point-photo-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:6px;margin:8px 0}.point-photo-grid .point-photo{width:100%;height:112px;object-fit:cover;border-radius:8px}.point-photo-grid.single .point-photo{height:180px}
 </style>
 </head>
 <body class="map-app">
@@ -598,6 +599,7 @@ map.on("zoomend",updateCountyLabels);updateCountyLabels();
 const clusterLayer=opts=>typeof L.markerClusterGroup==="function"?L.markerClusterGroup(opts):L.layerGroup();const pinLayer=clusterLayer({chunkedLoading:true,chunkInterval:100,chunkDelay:50,animate:false,removeOutsideVisibleBounds:true,maxClusterRadius:z=>z>=6?24:z>=4?18:30,disableClusteringAtZoom:7,showCoverageOnHover:false,spiderfyOnMaxZoom:true,zoomToBoundsOnClick:true,iconCreateFunction:c=>L.divIcon({html:'<div style="background:#263b2b;color:#f2f7ef;border:2px solid #b9d59b;border-radius:50%;width:30px;height:30px;display:grid;place-items:center;font-weight:700;font-size:10px;box-shadow:0 2px 6px #0009">' + c.getChildCount() + '</div>',className:"",iconSize:[30,30]})}).addTo(map),placeLayer=clusterLayer({chunkedLoading:true,chunkInterval:100,chunkDelay:50,animate:false,removeOutsideVisibleBounds:true,maxClusterRadius:z=>z>=6?24:z>=4?18:30,showCoverageOnHover:false,spiderfyOnMaxZoom:true,zoomToBoundsOnClick:true,iconCreateFunction:c=>L.divIcon({html:'<div style="background:#193b2a;color:#fff;border:2px solid #8bc69b;border-radius:50%;width:28px;height:28px;display:grid;place-items:center;font-size:10px;font-weight:700">' + c.getChildCount() + '</div>',className:"",iconSize:[28,28]})}).addTo(map);
 const playerLocationLayer=L.layerGroup().addTo(map),nearbyLayer=L.layerGroup().addTo(map);window.nearbyItems=[];window.nearbyMarkers=[];
 function updateStats(){const all=trackedLocations(),n=all.filter(isLocationFound).length;$("found").textContent=n;$("percent").textContent=all.length?Math.round(n/all.length*100)+"%":"0%";$("total").textContent=locations.length+places.length}
+function photoSource(value){const raw=typeof value==="string"?value:(value?.url||value?.src||value?.image||value?.imageUrl||"");if(!raw)return"";const u=String(raw).trim();if(/^https?:\/\//i.test(u))return u;if(/^\/\//.test(u))return"https:"+u;return BASE+"/"+u.replace(/^\/+/,"")}
 function pointPopup(x,sourceLabel,isFound){
  const rawDetail=ruText(x.description||x.note||"");
  const isSafe=String(x.kind||"").replace(/^ext_/,"")==="safe";
@@ -607,7 +609,7 @@ function pointPopup(x,sourceLabel,isFound){
  const safeCodeHtml=safeCode?'<div class="point-meta point-safe-code"><span>Код сейфа</span><b>'+esc(safeCode)+'</b></div>':"";
  const area=areaRu(x.district||x.area||"Район не указан");
  const category=titleKind(x.kind||x.category);
- const photo=x.screenshot?'<img class="point-photo" src="'+esc(BASE+"/"+x.screenshot)+'" alt="Изображение места" loading="lazy" onerror="this.hidden=true">':'<div class="point-no-photo"><span>⌖</span><small>Изображение пока не добавлено</small></div>';
+ const photoList=(Array.isArray(x.images)?x.images:[]).map(photoSource).filter(Boolean).slice(0,4);if(!photoList.length){const one=photoSource(x.screenshot);if(one)photoList.push(one)}const photo=photoList.length?'<div class="point-photo-grid '+(photoList.length===1?"single":"")+'">'+photoList.map(src=>'<img class="point-photo" src="'+esc(src)+'" alt="Изображение места" loading="lazy" onerror="this.hidden=true">').join("")+'</div>':'<div class="point-no-photo"><span>⌖</span><small>Изображение пока не добавлено</small></div>';
  const sourceUrl=x.pageUrl||x.mapUrl||(x.id&&!String(x.id).startsWith("ext:")&&(x.screenshot||detail)?"https://fbritoferreira.github.io/gta6/l/"+encodeURIComponent(x.id)+"/":"");
  const confidence=x.confidence==="community"?"Положение отмечено сообществом; возможна погрешность.":"Координаты взяты из открытого картографического источника; точность зависит от первоисточника.";
  const real=x.realPlace||x.real_life||"";
@@ -701,7 +703,7 @@ async function ensureExternalCatalog(){
     for(const old of arr){const dist=Math.hypot(old.x-x,old.y-y),sameName=String(old.name||"").toLowerCase().trim()===String(v.name||"").toLowerCase().trim(),sameKind=semanticKind(old.kind,old.type)===semanticKind(kind,v.categoryName||v.category);if(dist<.05&&sameKind&&sameName){duplicate=true;break}}
    }
    if(duplicate)continue;
-   const o={id:"ext:"+v.key,kind,group:v.group||"Other",x,y,name:v.name||v.categoryName,type:v.categoryName||v.category,description:v.note||"",note:v.note||"",area:v.area||v.near||"",district:v.area||v.near||"",source:v.source||"gta6help",confidence:v.confidence||"",external:true,category:v.category,mapUrl:v.mapUrl||"",pageUrl:v.pageUrl||"",realPlace:v.realPlace||"",realLat:v.realLat||null,realLng:v.realLng||null};
+   const o={id:"ext:"+v.key,kind,group:v.group||"Other",x,y,name:v.name||v.categoryName,type:v.categoryName||v.category,description:v.note||"",images:Array.isArray(v.images)?v.images:(Array.isArray(v.photos)?v.photos:[v.imageUrl||v.image||v.screenshot].filter(Boolean)),note:v.note||"",area:v.area||v.near||"",district:v.area||v.near||"",source:v.source||"gta6help",confidence:v.confidence||"",external:true,category:v.category,mapUrl:v.mapUrl||"",pageUrl:v.pageUrl||"",realPlace:v.realPlace||"",realLat:v.realLat||null,realLng:v.realLng||null};
    locations.push(o);put(o);externalCount++;
   }
   const before=locations.length;locations=dedupeLocations(locations);applyDistricts(locations,districtData);populateRegions();const merged=before-locations.length;
