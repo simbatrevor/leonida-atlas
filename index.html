@@ -493,9 +493,12 @@ function groupKeyFor(x){
  const name=String(x.name||"").toLowerCase();
  const semantic=[k,type,name,raw].join(" ");
  if(k==="other"&&otherTypeGroups[type])return otherTypeGroups[type];
+ // Точные типы, которые нельзя переопределять совпадениями по словам в названии.
+ if(k==="flamingo"||k==="cocaine-flamingos")return "collectibles";
+ if(k==="car-meet"||/car meet|автомобильн.*встреч/.test(semantic))return "activities";
  // Узкие тематические разделы имеют приоритет над общими категориями.
- if(/animal|wildlife|fauna|alligator|crocodile|panther|bear|boar|fox|turkey|flamingo|рыб|животн|аллигатор|крокодил|пантера|медвед|кабан|лиса|птиц/.test(semantic))return "animals";
- if(/vehicle|car\b|vehicle|automobile|motorcycle|motorbike|boat|aircraft|car meet|машин|автомоб|мотоцикл|транспортн.*средств/.test(semantic))return "vehicles";
+ if(/animal|wildlife|fauna|alligator|crocodile|panther|bear|boar|fox|turkey|рыб|животн|аллигатор|крокодил|пантера|медвед|кабан|лиса|птиц/.test(semantic))return "animals";
+ if(/vehicle|automobile|motorcycle|motorbike|boat|aircraft|машин|автомоб|мотоцикл|транспортн.*средств/.test(semantic))return "vehicles";
  if(/mission|quest|stranger|story task|side task|mission giver|bounty|job|задан|мисси|поручени|контракт/.test(semantic))return "missions";
  if(/easter.?egg|secret|mystery|ufo|alien|paranormal|cryptid|ghost|haunt|пасхал|секрет|тайн|нло|пришельц|призрак|аномал/.test(semantic))return "secrets";
  if(/rare|unique find|special find|exclusive|rare spawn|редк|уникальн.*наход|особ.*наход/.test(semantic))return "rare";
