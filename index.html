@@ -134,7 +134,7 @@ m.bindPopup('<b>'+esc(displayName(x))+'</b><br><small>Район: '+esc(ruText(x
 if(showPlaces)m.addTo(placeLayer);placeMarkers.push({item:x,marker:m});
 }
 $("visible").textContent=matching.length+matchedPlaces.length;
-const top=matching.slice(0,70);$("results").innerHTML=top.length?top.map(x=>'<div class="result"><strong>'+esc(emojiFor(x.kind,x.type))+' '+esc(x.name||x.type||"Объект")+'</strong><small>'+esc(titleKind(x.kind))+' · '+esc(x.district||x.area||"Леонида")+'</small><br><button data-go="'+esc(x.id)+'">Показать</button><button data-found="'+esc(x.id)+'">'+(foundSet.has(x.id)?"Убрать отметку":"Найдено")+'</button></div>').join(""):'Совпадений нет.';
+const top=matching.slice(0,70);$("results").innerHTML=top.length?top.map(x=>'<div class="result"><strong>'+esc(emojiFor(x.kind,x.type))+' '+esc(displayName(x))+'</strong><small>'+esc(titleKind(x.kind))+' · '+esc(ruText(x.district||x.area||"Леонида"))+'</small><br><button data-go="'+esc(x.id)+'">Показать</button><button data-found="'+esc(x.id)+'">'+(foundSet.has(x.id)?"Убрать отметку":"Найдено")+'</button></div>').join(""):'Совпадений нет.';
 }
 window.toggleFound=id=>{foundSet.has(id)?foundSet.delete(id):foundSet.add(id);save();draw();renderProgress()};
 $("results").addEventListener("click",e=>{const go=e.target.dataset.go,done=e.target.dataset.found;if(go){const o=locations.find(x=>x.id===go);if(o)map.setView([-o.y,o.x],Math.max(map.getZoom(),3));const m=markers.find(z=>z.item.id===go);if(m)m.marker.openPopup()}if(done)toggleFound(done)});
