@@ -285,6 +285,15 @@ body.map-app .quick-menu{bottom:calc(74px + env(safe-area-inset-bottom))!importa
 body.map-app.filters-open .tool-dock{opacity:.35;pointer-events:none}
 @media(max-width:390px){body.map-app .tool-dock{gap:3px!important;padding:6px!important}body.map-app .tool-dock button{flex-basis:42px;width:42px;min-width:42px!important;height:44px}body.map-app .dock-search{height:44px;padding:0 8px}}
 
+
+/* Результаты нижнего поиска — компактная панель над строкой ввода */
+body.map-app .search-results-panel{position:fixed;z-index:2250;left:10px;right:10px;bottom:calc(76px + env(safe-area-inset-bottom));max-height:min(42dvh,360px);overflow:auto;padding:10px 12px;background:rgba(249,252,246,.97);border:1px solid #d5dfd0;border-radius:17px;box-shadow:0 10px 32px rgba(35,58,34,.2);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);color:#344b35}
+body.map-app .search-results-panel .result{padding:9px 0;border-color:#e0e8dc}
+body.map-app .search-results-panel .result strong{color:#2e432f;font-size:12px}
+body.map-app .search-results-panel .result small{color:#6e7d69}
+body.map-app .search-results-panel .result button{padding:6px 9px;background:#e8f0e3;border:1px solid #d2dfca;color:#3b563a}
+body.map-app.filters-open .search-results-panel{display:none!important}
+
 </style>
 </head>
 <body class="map-app">
@@ -300,7 +309,7 @@ body.map-app.filters-open .tool-dock{opacity:.35;pointer-events:none}
 <div class="stat"><b id="percent">0%</b> прогресс</div>
 </div>
 <div class="layout">
-<div class="mapwrap"><div id="map"></div><div class="mapnote">Положение объектов — данные сообщества, не официальные координаты Rockstar</div><div class="map-actions"><button id="fullscreenToggle" aria-label="Переключить режим карты">↙ Обычный вид</button></div><div class="map-brand">LEONIDA ATLAS <span>GTA VI</span></div>
+<div class="mapwrap"><div id="map"></div><div id="results" class="search-results-panel hidden"></div><div class="mapnote">Положение объектов — данные сообщества, не официальные координаты Rockstar</div><div class="map-actions"><button id="fullscreenToggle" aria-label="Переключить режим карты">↙ Обычный вид</button></div><div class="map-brand">LEONIDA ATLAS <span>GTA VI</span></div>
 <div class="quick-menu hidden" id="quickMenu"><button data-menu="progress">Мой прогресс</button><button data-menu="notes">Мои отметки</button><button data-menu="add">Добавить метку</button><button data-menu="layers">Сменить слой</button><button data-menu="toggle-pins">Игровые отметки: выключены</button><button data-menu="toggle-places">Дополнительные места: выключены</button><button data-menu="toggle-hide-found">Скрывать найденное: выключено</button><button data-menu="about">О проекте</button></div>
 <div class="tool-dock" role="toolbar" aria-label="Поиск и инструменты карты"><div class="dock-search"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Поиск по карте…" autocomplete="off"></div><button type="button" data-tool="filters" aria-expanded="false"><span>☷</span><small>Фильтры</small></button><button type="button" data-tool="random"><span>🎲</span><small>Случайная</small></button><button type="button" data-tool="more" aria-expanded="false"><span>•••</span><small>Ещё</small></button></div></div>
 <aside class="side"><div class="side-head"><div class="sheet-grabber" id="filterDragHandle" aria-label="Потяните вниз, чтобы закрыть"></div><div class="filter-head-row"><div><strong>Фильтры карты</strong><small>Выберите категории и типы объектов</small></div><button id="closeFilters" type="button" aria-label="Закрыть фильтры">✕</button></div></div>
@@ -310,7 +319,7 @@ body.map-app.filters-open .tool-dock{opacity:.35;pointer-events:none}
 <div id="activeFilterLabel" class="active-filter-label">Показаны все игровые объекты</div>
 <div id="legend" class="filter-catalog"><p class="muted">Загрузка каталога…</p></div>
 <button id="reset" class="reset-filter">Сбросить выбор</button></div>
-<div class="advanced-map-controls" hidden><select id="region" aria-label="Район карты" class="filter-select"><option value="">Все районы</option></select><button id="night" class="active">Ночная</button><button id="day">Дневная</button><input type="checkbox" id="showPlaces"><input type="checkbox" id="showPins"><input type="checkbox" id="hideFound"><span id="loadStatus">Загрузка каталога…</span><div id="results">Начни вводить название или выбери категорию.</div></div></aside>
+<div class="advanced-map-controls" hidden><select id="region" aria-label="Район карты" class="filter-select"><option value="">Все районы</option></select><button id="night" class="active">Ночная</button><button id="day">Дневная</button><input type="checkbox" id="showPlaces"><input type="checkbox" id="showPins"><input type="checkbox" id="hideFound"><span id="loadStatus">Загрузка каталога…</span></div></aside>
 </div>
 </section>
 <section id="progress" class="hidden">
@@ -548,7 +557,7 @@ m.bindPopup(pointPopup(x,"Источник: каталог именованны�
 if(showPlaces)m.addTo(placeLayer);placeMarkers.push({item:x,marker:m});
 }
 $("visible").textContent=matching.length+matchedPlaces.length;
-const top=matching.slice(0,70);$("results").innerHTML=top.length?top.map(x=>'<div class="result"><strong>'+esc(emojiFor(x.kind,x.type))+' '+esc(displayName(x))+'</strong><small>'+esc(titleKind(x.kind))+' · '+esc(areaRu(x.district||x.area||"Леонида"))+'</small><br><button data-go="'+esc(x.id)+'">Показать</button><button data-found="'+esc(x.id)+'">'+(isLocationFound(x)?"Убрать отметку":"Найдено")+'</button></div>').join(""):'Совпадений нет.';
+const top=matching.slice(0,70);$("results").classList.toggle("hidden",!q);$("results").innerHTML=top.length?top.map(x=>'<div class="result"><strong>'+esc(emojiFor(x.kind,x.type))+' '+esc(displayName(x))+'</strong><small>'+esc(titleKind(x.kind))+' · '+esc(areaRu(x.district||x.area||"Леонида"))+'</small><br><button data-go="'+esc(x.id)+'">Показать</button><button data-found="'+esc(x.id)+'">'+(isLocationFound(x)?"Убрать отметку":"Найдено")+'</button></div>').join(""):'Совпадений нет.';
 }
 window.toggleFound=id=>{const item=locations.find(x=>x.id===id||(x.sourceIds||[]).includes(id));const ids=[...new Set([id,item?.id,...(item?.sourceIds||[])].filter(Boolean))];const currentlyFound=ids.some(x=>foundSet.has(x));ids.forEach(x=>currentlyFound?foundSet.delete(x):foundSet.add(x));save();draw();renderProgress()};
 $("results").addEventListener("click",e=>{const go=e.target.dataset.go,done=e.target.dataset.found;if(go){if(!$("showPins").checked){$("showPins").checked=true;ensureExternalCatalog().then(draw)}else draw();const o=locations.find(x=>x.id===go);if(o)map.setView([-o.y,o.x],Math.max(map.getZoom(),3));const m=markers.find(z=>z.item.id===go);if(m)m.marker.openPopup()}if(done)toggleFound(done)});
