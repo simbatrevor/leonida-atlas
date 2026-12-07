@@ -553,7 +553,7 @@ async function ensureExternalCatalog(){
   const buckets=new Map(),cell=(x,y)=>Math.floor(x)+","+Math.floor(y),put=o=>{const k=cell(o.x,o.y);if(!buckets.has(k))buckets.set(k,[]);buckets.get(k).push(o)};
   [...locations,...places].forEach(put);externalCount=0;
   for(const v of items){
-   if(String(v.category||"").startsWith("landmark-"))continue;
+   if(String(v.category||"").startsWith("landmark-")||["meteorites","scoop-containers"].includes(String(v.category||"")))continue;
    if(!Number.isFinite(+v.x)||!Number.isFinite(+v.y))continue;
    const x=(Number(v.x)+16384)/32,y=(16384-Number(v.y))/32,kind=extAlias[v.category]||("ext_"+v.category);
    let duplicate=false;
