@@ -188,9 +188,7 @@ body.map-app #progress.progress-overlay .notes-head,body.map-app #about.about-ov
 </head>
 <body class="map-app">
 <header><div><h1>LEONIDA ATLAS</h1><p>Интерактивный атлас и трекер GTA VI</p></div><span class="pill">РУССКАЯ ВЕРСИЯ</span></header>
-<nav>
-<button class="active" data-tab="maptab">Карта</button><button data-tab="progress">Мой прогресс</button><button data-tab="notes">Мои отметки</button><button data-tab="about">О проекте</button>
-</nav>
+
 <main>
 <section id="maptab">
 <div class="toolbar"><input id="search" placeholder="Поиск по карте: место, предмет, активность…"></div>
@@ -202,17 +200,11 @@ body.map-app #progress.progress-overlay .notes-head,body.map-app #about.about-ov
 </div>
 <div class="layout">
 <div class="mapwrap"><div id="map"></div><div class="mapnote">Положение объектов — данные сообщества, не официальные координаты Rockstar</div><div class="map-actions"><button id="filtersToggle" aria-expanded="false">☷ Фильтры</button><button id="fullscreenToggle" aria-label="Переключить режим карты">↙ Обычный вид</button></div><div class="map-brand">LEONIDA ATLAS <span>GTA VI</span></div>
-<div class="tool-dock" role="toolbar" aria-label="Инструменты карты">
-<button type="button" data-tool="search" aria-label="Поиск"><span>⌕</span><small>Поиск</small></button>
-<button type="button" data-tool="filters" aria-label="Фильтры"><span>☷</span><small>Фильтры</small></button>
-<button type="button" data-tool="random" aria-label="Случайная точка"><span>🎲</span><small>Случайная</small></button>
-<button type="button" data-tool="notes" aria-label="Мои метки"><span>📍</span><small>Мои метки</small></button>
-<button type="button" data-tool="add" aria-label="Добавить метку"><span>＋</span><small>Добавить</small></button>
-<button type="button" data-tool="layers" aria-label="Сменить слой карты"><span>◐</span><small>Слой</small></button>
-</div></div>
-<aside class="side"><div class="side-head"><strong>Фильтры и настройки карты</strong><button id="closeFilters" type="button" aria-label="Закрыть фильтры">✕ Закрыть</button></div>
+<div class="quick-menu hidden" id="quickMenu"><button data-menu="progress">Мой прогресс</button><button data-menu="notes">Мои отметки</button><button data-menu="add">Добавить метку</button><button data-menu="layers">Сменить слой</button><button data-menu="about">О проекте</button></div>
+<div class="tool-dock" role="toolbar" aria-label="Инструменты карты"><button type="button" data-tool="search"><span>⌕</span><small>Поиск</small></button><button type="button" data-tool="filters"><span>☷</span><small>Фильтры</small></button><button type="button" data-tool="random"><span>🎲</span><small>Случайная</small></button><button type="button" data-tool="more" aria-expanded="false"><span>•••</span><small>Ещё</small></button></div></div>
+<aside class="side"><div class="side-head"><div class="sheet-grabber" id="filterDragHandle" aria-label="Потяните вниз, чтобы закрыть"></div><div class="filter-head-row"><div><strong>Фильтры карты</strong><small>Выберите категории и типы объектов</small></div><button id="closeFilters" type="button" aria-label="Закрыть фильтры">✕</button></div></div>
 <div class="panel filter-panel">
-<div class="filter-panel-head"><div><h2>Каталог находок</h2><p class="muted">Можно выбрать несколько типов одновременно</p></div><button id="showAllKinds" type="button" class="show-all-kinds active">Все</button></div>
+<div class="filter-panel-head"><div><h2>Категории и объекты</h2><p class="muted">Можно выбрать несколько категорий и типов</p></div><button id="showAllKinds" type="button" class="show-all-kinds active">Все</button></div>
 <input id="categorySearch" class="category-search" type="search" placeholder="Поиск категории…">
 <div id="activeFilterLabel" class="active-filter-label">Показаны все игровые объекты</div>
 <div id="legend" class="filter-catalog"><p class="muted">Загрузка каталога…</p></div>
@@ -347,6 +339,7 @@ function groupKeyFor(x){
  if(raw.includes("leisure")||raw.includes("sport"))return "leisure";
  return "other";
 }
+const collapsedFilterGroups=new Set();
 const filterGroups=[
  {key:"collectibles",label:"Коллекционные предметы",icon:"🎁"},
  {key:"activities",label:"Занятия и испытания",icon:"🏁"},
