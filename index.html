@@ -307,6 +307,11 @@ body.map-app .leaflet-control-attribution{display:none!important}
 .district-name-label{background:transparent!important;border:0!important;white-space:nowrap;pointer-events:none}
 .district-name-label span{display:inline-block;padding:3px 6px;border-radius:5px;color:#f6f7ed;font-size:11px;font-weight:800;letter-spacing:.11em;text-shadow:-1px -1px 2px #17231b,1px -1px 2px #17231b,-1px 1px 2px #17231b,1px 1px 2px #17231b,0 2px 5px #000;opacity:.9}
 @media(max-width:390px){body.map-app .tool-dock{gap:2px!important;padding:5px!important}body.map-app .tool-dock button{min-width:43px!important}}
+
+/* Performance and restrained motion tuning */
+button,.panel,.side,.tool-dock,.map-actions button,.filter-kind,.result{transition:background-color .16s ease,border-color .16s ease,color .16s ease,opacity .16s ease,transform .16s ease}
+button:active{transform:translateY(1px)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
 </head>
 <body class="map-app">
@@ -370,7 +375,7 @@ const otherSemanticAlias={"yellow loot box":"yellow-loot-box","scoop container":
 function semanticKind(k,type=""){const v=String(k||"").replace(/^ext_/,"").toLowerCase();if(v==="other"){const t=String(type||"").toLowerCase().trim();return otherSemanticAlias[t]||v}return extAlias[v]||v}
 function locationQuality(x){return (x.screenshot?8:0)+(x.description?4:0)+(x.note?2:0)+(x.area||x.district?1:0)+(x.pageUrl||x.mapUrl?1:0)}
 function dedupeLocations(input){
- const cells=new Map(),out=[],cellSize=.05,cell=(x,y)=>Math.floor(x/cellSize)+","+Math.floor(y/cellSize);
+ const cells=new Map(),out=[],outIndex=new Map(),cellSize=.05,cell=(x,y)=>Math.floor(x/cellSize)+","+Math.floor(y/cellSize);
  for(const item of input){
   if(!Number.isFinite(+item.x)||!Number.isFinite(+item.y)){out.push(item);continue}
   const cx=Math.floor(+item.x/cellSize),cy=Math.floor(+item.y/cellSize),kind=semanticKind(item.kind,item.type),name=String(item.name||"").trim().toLocaleLowerCase("ru");
@@ -392,10 +397,10 @@ function dedupeLocations(input){
    winner.id=keepId;
    winner.sourceIds=[...new Set([...(existing.sourceIds||[]),...(item.sourceIds||[]),existingId,itemId].filter(Boolean))];
    if(wasFound){[existing,item].flatMap(x=>[x.id,...(x.sourceIds||[])]).filter(Boolean).forEach(id=>foundSet.add(id))}
-   const at=out.indexOf(existing);if(at>=0)out[at]=winner;
-   for(const arr of cells.values()){const j=arr.indexOf(existing);if(j>=0)arr[j]=winner}
+   const at=outIndex.get(existing);if(at!==undefined){out[at]=winner;outIndex.delete(existing);outIndex.set(winner,at)}
+   const oldBucket=cells.get(cell(+existing.x,+existing.y));if(oldBucket){const j=oldBucket.indexOf(existing);if(j>=0)oldBucket[j]=winner}const newKey=cell(+winner.x,+winner.y),newBucket=cells.get(newKey);if(newBucket&&!newBucket.includes(winner))newBucket.push(winner);else if(!newBucket)cells.set(newKey,[winner]);
   }else{
-   out.push(item);const k=cell(+item.x,+item.y);if(!cells.has(k))cells.set(k,[]);cells.get(k).push(item)
+   outIndex.set(item,out.length);out.push(item);const k=cell(+item.x,+item.y);if(!cells.has(k))cells.set(k,[]);cells.get(k).push(item)
   }
  }
  return out;
@@ -548,7 +553,7 @@ function pointPopup(x,sourceLabel,isFound){
 map.on("popupopen",e=>{const btn=e.popup.getElement()?.querySelector("[data-found-id]");if(btn)btn.addEventListener("click",()=>window.toggleFound?.(btn.dataset.foundId))});
 function draw(){
 nearbyLayer.clearLayers();if(!map.hasLayer(pinLayer))pinLayer.addTo(map);if(!map.hasLayer(placeLayer))placeLayer.addTo(map);
-pinLayer.clearLayers();placeLayer.clearLayers();markers=[];placeMarkers=[];
+pinLayer.clearLayers();placeLayer.clearLayers();markers=[];placeMarkers=[];const pinBatch=[],placeBatch=[];
 const reg=$("region").value,q=$("search").value.trim().toLowerCase(),hide=$("hideFound").checked;
 const showPins=$("showPins").checked,showPlaces=$("showPlaces").checked;
 const matching=locations.filter(x=>(!activeKinds.size||activeKinds.has(filterKindFor(x)))&&(!reg||x.district===reg||x.area===reg)&&(!hide||!foundSet.has(x.id))&&(!q||[x.name,x.type,displayName(x),titleKind(x.kind),areaRu(x.district),areaRu(x.area),ruText(x.description),ruText(x.note)].join(" ").toLowerCase().includes(q)));
@@ -558,14 +563,15 @@ const sourceLabel=x.source==="gtadb"?"Источник: GTADB · лицензи�
 const found=isLocationFound(x);
 const m=L.marker([-Number(x.y),Number(x.x)],{icon:makeIcon(x),opacity:found?.48:1});
 m.bindPopup(pointPopup(x,sourceLabel,found));
-if(showPins)m.addTo(pinLayer);markers.push({item:x,marker:m});
+if(showPins)pinBatch.push(m);markers.push({item:x,marker:m});
 }
 const matchedPlaces=showPlaces?places.filter(x=>(!activeKinds.size)&&(!reg||x.district===reg||x.area===reg)&&(!q||[x.name,displayName(x),ruText(x.area),ruText(x.district),ruText(x.real_life)].join(" ").toLowerCase().includes(q))):[];
 for(const x of matchedPlaces){if(!Number.isFinite(+x.x)||!Number.isFinite(+x.y))continue;
 const m=L.marker([-Number(x.y),Number(x.x)],{icon:placeIcon()});
 m.bindPopup(pointPopup(x,"Источник: каталог именованных мест",null));
-if(showPlaces)m.addTo(placeLayer);placeMarkers.push({item:x,marker:m});
+if(showPlaces)placeBatch.push(m);placeMarkers.push({item:x,marker:m});
 }
+if(pinBatch.length){if(typeof pinLayer.addLayers==="function")pinLayer.addLayers(pinBatch);else pinBatch.forEach(m=>pinLayer.addLayer(m))}if(placeBatch.length){if(typeof placeLayer.addLayers==="function")placeLayer.addLayers(placeBatch);else placeBatch.forEach(m=>placeLayer.addLayer(m))}
 $("visible").textContent=matching.length+matchedPlaces.length;
 const top=matching.slice(0,70);if(q){$("results").classList.remove("hidden");$("results").innerHTML='<div class="search-results-head"><strong>Результаты поиска · '+top.length+'</strong><button type="button" id="closeSearchResults" aria-label="Закрыть">×</button></div>'+(top.length?top.map(x=>'<div class="result"><strong>'+esc(emojiFor(x.kind,x.type))+' '+esc(displayName(x))+'</strong><small>'+esc(titleKind(x.kind))+' · '+esc(areaRu(x.district||x.area||"Леонида"))+'</small><br><button data-go="'+esc(x.id)+'">Показать</button><button data-found="'+esc(x.id)+'">'+(isLocationFound(x)?"Убрать отметку":"Найдено")+'</button></div>').join(""):'Совпадений нет.')}else{$("results").classList.add("hidden")};
 }
@@ -654,7 +660,7 @@ $("categorySearch").addEventListener("input",renderLegend);
 $("clearSearch").addEventListener("click",()=>{$("search").value="";$("clearSearch").classList.remove("visible");draw();$("search").focus()});
 $("search").addEventListener("input",()=>{const has=!!$("search").value.trim();$("clearSearch").classList.toggle("visible",has);if(!has)$("results").classList.add("hidden")});
 $("results").addEventListener("click",e=>{if(e.target.closest("#closeSearchResults"))$("results").classList.add("hidden")});
-["search","region","hideFound"].forEach(id=>$(id).addEventListener(id==="search"?"input":"change",draw));$("showPins").addEventListener("change",()=>{if($("showPins").checked)ensureExternalCatalog();draw()});$("showPlaces").addEventListener("change",()=>{if($("showPlaces").checked)ensurePlacesCatalog();draw()});
+let searchDrawTimer=0; $("search").addEventListener("input",()=>{clearTimeout(searchDrawTimer);searchDrawTimer=setTimeout(draw,180)});["region","hideFound"].forEach(id=>$(id).addEventListener("change",draw));$("showPins").addEventListener("change",()=>{if($("showPins").checked)ensureExternalCatalog();draw()});$("showPlaces").addEventListener("change",()=>{if($("showPlaces").checked)ensurePlacesCatalog();draw()});
 $("reset").onclick=()=>{$("search").value="";activeKinds.clear();$("categorySearch").value="";$("region").value="";$("hideFound").checked=false;renderLegend();draw()};
 $("night").onclick=()=>{tiles.setUrl(BASE+"/tiles/night/{z}/{z},{y},{x}.webp");$("night").classList.add("active");$("day").classList.remove("active");localStorage.setItem("la_map_layer","night")};
 $("day").onclick=()=>{tiles.setUrl(BASE+"/tiles/day/{z}/{z},{y},{x}.webp");$("day").classList.add("active");$("night").classList.remove("active");localStorage.setItem("la_map_layer","day")};
