@@ -184,6 +184,69 @@ body.map-app #progress.progress-overlay .notes-head,body.map-app #about.about-ov
  body.map-app .map-brand{display:none!important}
  body.map-app .leaflet-control-attribution{left:6px!important;right:auto!important;bottom:calc(70px + env(safe-area-inset-bottom))!important;max-width:145px;white-space:normal;font-size:8px!important;line-height:1.2}
 }
+
+/* LEONIDA ATLAS — brighter surfaces, compact controls, category-first filters */
+:root{color-scheme:light;--bg:#edf1e9;--panel:#fff;--panel2:#f4f7f1;--line:#d7e0d3;--text:#26352b;--muted:#6e7c70;--accent:#789b62;--warn:#bd9550}
+body{background:var(--bg);color:var(--text)}
+header{background:#f8faf5;color:#26352b;border-color:#dbe4d7}
+header p,.muted{color:#718071}
+button,input,select,textarea{color:#29372d;background:#f7faf4;border-color:#d6e0d2}
+button:hover{background:#edf4e9}
+button.active{background:#e5f0df;color:#345a34;border-color:#9cbd8d}
+.panel,.side{background:#f9fbf7;color:#26352b;border-color:#d7e0d3;box-shadow:0 10px 28px #334b3214}
+.filter-group{border:1px solid #e0e8dc;border-radius:13px;background:#fff;overflow:hidden;padding:0;margin:9px 0}
+.filter-group-head{display:flex;width:100%;align-items:center;justify-content:space-between;gap:8px;padding:12px 13px;border:0;border-radius:0;background:#f2f6ef;color:#304334;text-align:left}
+.filter-group-title{font-size:13px;font-weight:700}
+.filter-group-meta{display:flex;align-items:center;gap:8px;color:#71816e;font-size:10px;white-space:nowrap}
+.filter-group-meta i{font-style:normal;font-size:15px;font-weight:700}
+.filter-kind-grid{padding:9px;gap:7px}
+.filter-kind{background:#f7faf5;border:1px solid #e0e8dc;color:#314133;min-height:48px}
+.filter-kind b{font-size:11px}.filter-kind small{color:#71816e}
+.filter-kind.selected{background:#e6f1df;border-color:#94b784;color:#2f5c34}
+.filter-kind.selected b{color:#2f5c34}
+.category-search{background:#fff!important;border-color:#d4dfd0!important;color:#26352b!important}
+.active-filter-label{background:#edf4e8;color:#4b6c45}
+.show-all-kinds{background:#eaf2e5;color:#42653c;border-color:#c8d9bf}
+.reset-filter{background:#f3f6f0;color:#526451;border-color:#d8e2d3}
+.filter-select{background:#fff;color:#29372d}
+body.map-app .toolbar input{background:#ffffffed;color:#26352b;border:1px solid #d5dfd0;box-shadow:0 5px 18px #253c2518}
+body.map-app .toolbar input::placeholder{color:#849184}
+body.map-app .tool-dock{bottom:calc(14px + env(safe-area-inset-bottom));gap:5px;padding:6px;background:#fbfdf8f2;border:1px solid #d4dfd0;box-shadow:0 8px 26px #263b241f;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+body.map-app .tool-dock button{min-width:58px;min-height:48px;color:#3b4e3c}
+body.map-app .tool-dock button:active,body.map-app .tool-dock button.active{background:#e7f1e2;color:#315b34}
+body.map-app .tool-dock button small{color:#647663;font-size:10px}
+body.map-app .map-actions,body.map-app nav{display:none!important}
+body.map-app .quick-menu{position:fixed;z-index:2400;left:50%;bottom:calc(78px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(270px,calc(100vw - 28px));padding:8px;background:#fbfdf8f5;border:1px solid #d5dfd0;border-radius:16px;box-shadow:0 12px 34px #233a2228;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);display:flex;flex-direction:column;gap:4px}
+body.map-app .quick-menu.hidden{display:none!important}
+body.map-app .quick-menu button{width:100%;padding:12px 13px;text-align:left;border:0;background:transparent;border-radius:10px;color:#314533}
+body.map-app .quick-menu button:active{background:#e7f1e2}
+body.map-app.filters-open .quick-menu{display:none!important}
+body.map-app.filters-open::before{background:rgba(38,51,37,.22);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
+@media(max-width:760px){
+ body.map-app.filters-open .side{left:0;right:0;top:auto;bottom:0;width:100%;height:min(82dvh,760px);max-height:82dvh;overflow-y:auto;overscroll-behavior:contain;padding:8px 12px calc(22px + env(safe-area-inset-bottom));border:1px solid #d5dfd0;border-bottom:0;border-radius:24px 24px 0 0;background:rgba(250,252,247,.97);box-shadow:0 -16px 48px #273a2526;backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);transform:translateY(0);animation:filterSheetIn .22s ease-out}
+ body.map-app.filters-open .side:before{display:none}
+ body.map-app.filters-open .side-head{position:sticky;top:-8px;margin:-8px -12px 10px;padding:8px 14px 12px;background:rgba(250,252,247,.97);border-radius:23px 23px 0 0;border-bottom:1px solid #e5ebe1;z-index:2}
+ .sheet-grabber{width:42px;height:5px;border-radius:8px;background:#b8c5b2;margin:0 auto 10px;touch-action:none}
+ .filter-head-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+ .filter-head-row strong{display:block;font-size:16px;color:#2c3b2e}
+ .filter-head-row small{display:block;margin-top:3px;color:#788676;font-size:11px}
+ .filter-head-row #closeFilters{width:34px;height:34px;padding:0;border-radius:50%;background:#eef3e9;color:#52664f;border:1px solid #dbe5d6}
+ body.map-app.filters-open .side .panel{background:transparent;border:0;box-shadow:none;padding:10px 2px}
+ body.map-app.filters-open .side .panel+.panel{border-top:1px solid #e3eae0;border-radius:0}
+ body.map-app.filters-open .filter-panel-head h2{font-size:15px;color:#304232}
+ body.map-app.filters-open .filter-panel-head p{font-size:11px;color:#718071}
+ body.map-app.filters-open .filter-kind-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ body.map-app .tool-dock{bottom:calc(12px + env(safe-area-inset-bottom))}
+ body.map-app .quick-menu{bottom:calc(76px + env(safe-area-inset-bottom))}
+ body.map-app.filters-open .tool-dock{display:none!important}
+}
+@keyframes filterSheetIn{from{transform:translateY(35px);opacity:.7}to{transform:translateY(0);opacity:1}}
+body.map-app #progress.progress-overlay,body.map-app #notes.notes-overlay,body.map-app #about.about-overlay{background:rgba(250,252,247,.98);border-color:#d5dfd0;color:#29372d;box-shadow:0 16px 48px #263b2426}
+body.map-app #progress.progress-overlay .panel,body.map-app #notes.notes-overlay .panel,body.map-app #about.about-overlay .panel{background:transparent;color:#29372d}
+body.map-app #progress.progress-overlay .muted,body.map-app #notes.notes-overlay .muted,body.map-app #about.about-overlay .muted{color:#718071}
+body.map-app #notes.notes-overlay .notes-head h2,body.map-app #progress.progress-overlay .notes-head h2,body.map-app #about.about-overlay .notes-head h2{color:#29372d}
+body.map-app #notes.notes-overlay .notes-close,body.map-app #progress.progress-overlay .notes-close,body.map-app #about.about-overlay .notes-close{background:#edf3e9;color:#52664f;border-color:#d8e3d3}
+
 </style>
 </head>
 <body class="map-app">
