@@ -152,6 +152,17 @@ body:not(.map-app) .stats{display:flex!important}
  body:not(.map-app) .stats{display:flex!important}
  body:not(.map-app) .map-brand{display:none!important}
 }
+
+/* Нижняя панель инструментов в стиле мобильного атласа */
+body.map-app .tool-dock{position:fixed;z-index:2300;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:4px;padding:7px;background:#111d26ed;border:1px solid #536777;border-radius:18px;box-shadow:0 8px 28px #0008;backdrop-filter:blur(18px);max-width:calc(100vw - 18px)}
+body.map-app .tool-dock button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:49px;min-height:48px;padding:4px 5px;border:0;border-radius:11px;background:transparent;color:#eaf1f2}
+body.map-app .tool-dock button:active,body.map-app .tool-dock button.active{background:#294239;color:#d4f0d7}
+body.map-app .tool-dock button span{font-size:19px;line-height:20px}
+body.map-app .tool-dock button small{font-size:9px;white-space:nowrap;color:#c0cccf}
+@media(min-width:761px){body.map-app .tool-dock{bottom:18px}body.map-app .side{bottom:90px}}
+@media(max-width:390px){body.map-app .tool-dock{gap:1px;padding:5px}body.map-app .tool-dock button{min-width:43px;padding:3px}body.map-app .tool-dock button small{font-size:8px}}
+body:not(.map-app) .tool-dock{display:none!important}
+
 </style>
 </head>
 <body class="map-app">
@@ -169,7 +180,15 @@ body:not(.map-app) .stats{display:flex!important}
 <div class="stat"><b id="percent">0%</b> прогресс</div>
 </div>
 <div class="layout">
-<div class="mapwrap"><div id="map"></div><div class="mapnote">Положение объектов — данные сообщества, не официальные координаты Rockstar</div><div class="map-actions"><button id="filtersToggle" aria-expanded="false">☷ Фильтры</button><button id="fullscreenToggle" aria-label="Переключить режим карты">↙ Обычный вид</button></div><div class="map-brand">LEONIDA ATLAS <span>GTA VI</span></div></div>
+<div class="mapwrap"><div id="map"></div><div class="mapnote">Положение объектов — данные сообщества, не официальные координаты Rockstar</div><div class="map-actions"><button id="filtersToggle" aria-expanded="false">☷ Фильтры</button><button id="fullscreenToggle" aria-label="Переключить режим карты">↙ Обычный вид</button></div><div class="map-brand">LEONIDA ATLAS <span>GTA VI</span></div>
+<div class="tool-dock" role="toolbar" aria-label="Инструменты карты">
+<button type="button" data-tool="search" aria-label="Поиск"><span>⌕</span><small>Поиск</small></button>
+<button type="button" data-tool="filters" aria-label="Фильтры"><span>☷</span><small>Фильтры</small></button>
+<button type="button" data-tool="random" aria-label="Случайная точка"><span>🎲</span><small>Случайная</small></button>
+<button type="button" data-tool="notes" aria-label="Мои метки"><span>📍</span><small>Мои метки</small></button>
+<button type="button" data-tool="add" aria-label="Добавить метку"><span>＋</span><small>Добавить</small></button>
+<button type="button" data-tool="layers" aria-label="Сменить слой карты"><span>◐</span><small>Слой</small></button>
+</div></div>
 <aside class="side"><div class="side-head"><strong>Фильтры и настройки карты</strong><button id="closeFilters" type="button" aria-label="Закрыть фильтры">✕ Закрыть</button></div>
 <div class="panel filter-panel">
 <div class="filter-panel-head"><div><h2>Каталог находок</h2><p class="muted">Выбери один тип — остальные игровые метки скроются</p></div><button id="showAllKinds" type="button" class="show-all-kinds active">Все</button></div>
@@ -342,6 +361,22 @@ function setMapFullscreen(on){document.body.classList.toggle("map-app",!!on);if(
 $("fullscreenToggle").addEventListener("click",()=>setMapFullscreen(!document.body.classList.contains("map-app")));
 $("filtersToggle").addEventListener("click",()=>setFiltersOpen(!document.body.classList.contains("filters-open")));
 $("closeFilters").addEventListener("click",()=>setFiltersOpen(false));
+document.querySelectorAll("[data-tool]").forEach(btn=>btn.addEventListener("click",()=>{
+ const action=btn.dataset.tool;
+ if(action==="search"){$("search").focus();$("search").scrollIntoView({block:"nearest",behavior:"smooth"});}
+ if(action==="filters")setFiltersOpen(!document.body.classList.contains("filters-open"));
+ if(action==="random"){
+  const candidates=markers.filter(v=>v.marker&&v.item&&Number.isFinite(+v.item.x)&&Number.isFinite(+v.item.y));
+  if(!candidates.length){$("loadStatus").textContent="Нет точек для случайного выбора при текущих фильтрах.";return;}
+  const chosen=candidates[Math.floor(Math.random()*candidates.length)];
+  map.setView([-Number(chosen.item.y),Number(chosen.item.x)],Math.max(map.getZoom(),3),{animate:true});
+  chosen.marker.openPopup();
+ }
+ if(action==="notes"){document.querySelector('nav button[data-tab="notes"]')?.click();}
+ if(action==="add"){$("addPin").click();$("loadStatus").textContent=adding?"Режим добавления: нажми на нужное место карты.":"Режим добавления точки выключен.";}
+ if(action==="layers"){const layerButton=$("night").classList.contains("active")?$("day"):$("night");layerButton.click();}
+}));
+
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){setFiltersOpen(false);if(document.body.classList.contains("map-app"))setMapFullscreen(false)}});
 window.addEventListener("orientationchange",()=>setTimeout(()=>map.invalidateSize({animate:false}),300));
 window.addEventListener("resize",()=>setTimeout(()=>map.invalidateSize({animate:false}),100));
