@@ -422,7 +422,7 @@ const known=new Set(catList.map(x=>x.key));
 const regionValues=[...new Set([...locations,...places].map(x=>x.district||x.area).filter(Boolean))];const regions=regionValues.filter(v=>!/(?:\b(?:St|Street|Ave|Avenue|Dr|Drive|Blvd|Boulevard|Rd|Road|Hwy|Highway|Cswy|Causeway|Cir|Circle|Ln|Lane|Pkwy|Parkway)\b|\bRoute\s*\d)/i.test(String(v))).sort((a,b)=>ruText(a).localeCompare(ruText(b),"ru"));
 regions.forEach(x=>$("region").add(new Option(areaRu(x),x)));renderTypeOptions();
 $("loadStatus").textContent="Каталог: "+locations.length+" уникальных игровых объектов, "+places.length+" названных мест"+extStatus+". Объединено дублей: "+mergedDuplicateCount+". Значки и группировка включены.";
-updateStats();renderLegend();draw();renderProgress();renderNotes();renderUserPins();setFiltersOpen(true);
+updateStats();renderLegend();draw();renderProgress();renderNotes();renderUserPins();if(document.body.classList.contains("map-app"))setFiltersOpen(true);
 }catch(e){$("loadStatus").textContent="Не удалось загрузить основной каталог. Проверь подключение к интернету и обнови страницу.";$("results").textContent="Данные карты временно недоступны."}
 }
 $("legend").addEventListener("click",e=>{const k=e.target.closest("[data-kind]")?.dataset.kind;if(k){activeKind=activeKind===k?"":k;renderLegend();draw()}});
