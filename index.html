@@ -49,7 +49,6 @@ body.map-fullscreen.filters-open .side{display:block}
 body.map-fullscreen .map-brand{display:block;position:fixed;z-index:2201;left:14px;bottom:14px;background:#142219dd;padding:8px 11px;border:1px solid #526653;border-radius:10px;font-size:11px;letter-spacing:.08em;pointer-events:none}
 body.map-fullscreen .map-brand span{color:#b9d59b}
 body.map-fullscreen .map-actions{position:fixed;z-index:2300;top:12px;right:12px}
-body.map-fullscreen #filtersToggle{display:inline-flex}
 body.map-fullscreen .mapnote{display:none}
 @media(max-width:760px){
   header{display:none}
@@ -486,7 +485,7 @@ function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&l
 map=L.map("map",{crs:L.CRS.Simple,minZoom:-2,maxZoom:7,zoomSnap:.25,zoomDelta:.5,preferCanvas:true,attributionControl:true});
 map.setView([-512,512],0);
 
-function setFiltersOpen(open){document.body.classList.toggle("filters-open",!!open);const legacy=$("filtersToggle"),dock=document.querySelector('[data-tool="filters"]');if(legacy)legacy.setAttribute("aria-expanded",String(!!open));if(dock){dock.setAttribute("aria-expanded",String(!!open));dock.classList.toggle("active",!!open)}setTimeout(()=>map.invalidateSize({animate:false}),140)}
+function setFiltersOpen(open){document.body.classList.toggle("filters-open",!!open);const dock=document.querySelector('[data-tool="filters"]');if(dock){dock.setAttribute("aria-expanded",String(!!open));dock.classList.toggle("active",!!open)}setTimeout(()=>map.invalidateSize({animate:false}),140)}
 function setMapFullscreen(on){document.body.classList.toggle("map-app",!!on);if(!on)setFiltersOpen(false);$("fullscreenToggle").textContent=on?"↙ Обычный вид":"⛶ На весь экран";$("fullscreenToggle").setAttribute("aria-pressed",String(!!on));requestAnimationFrame(()=>{map.invalidateSize({animate:false});setTimeout(()=>map.invalidateSize({animate:false}),250)})}
 $("fullscreenToggle").addEventListener("click",()=>setMapFullscreen(!document.body.classList.contains("map-app")));
 
