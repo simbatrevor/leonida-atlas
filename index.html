@@ -121,16 +121,16 @@ const cat=$("category").value,reg=$("region").value,q=$("search").value.trim().t
 const showPins=$("showPins").checked,showPlaces=$("showPlaces").checked;
 const matching=locations.filter(x=>(!cat||x.kind===cat)&&(!reg||x.district===reg||x.area===reg)&&(!hide||!foundSet.has(x.id))&&(!q||[x.name,x.type,x.kind,x.district,x.area,x.description,x.note].join(" ").toLowerCase().includes(q)));
 for(const x of matching){if(!Number.isFinite(+x.x)||!Number.isFinite(+x.y))continue;
-const detail=x.description||x.note||"";
+const detail=ruText(x.description||x.note||"");
 const sourceLabel=x.source==="gtadb"?"GTADB · CC BY 4.0":x.source==="gtavimap"?"GTAVIMap":x.source==="gta6help"?"GTA6Help · CC BY 4.0":"Open GTA 6 Map · CC BY 4.0";
 const m=L.marker([-Number(x.y),Number(x.x)],{icon:makeIcon(x),opacity:foundSet.has(x.id)?.48:1});
-m.bindPopup('<b>'+esc(x.name||x.type||"Объект")+'</b><br><span>'+esc(titleKind(x.kind))+'</span><br><small>'+esc(x.district||x.area||"Леонида")+'</small>'+(detail?'<p style="margin:6px 0">'+esc(detail)+'</p>':"")+'<span class="source-tag">'+sourceLabel+'</span><br><button onclick=\'toggleFound("'+esc(x.id)+'")\'>'+(foundSet.has(x.id)?"Снять отметку":"Отметить найденным")+'</button>');
+m.bindPopup('<b>'+esc(displayName(x))+'</b><br><span>Категория: '+esc(titleKind(x.kind))+'</span><br><small>Район: '+esc(ruText(x.district||x.area||"Леонида"))+'</small>'+(detail?'<p style="margin:6px 0">'+esc(detail)+'</p>':"")+'<span class="source-tag">'+sourceLabel+'</span><br><button onclick=\'toggleFound("'+esc(x.id)+'")\'>'+(foundSet.has(x.id)?"Снять отметку":"Отметить найденным")+'</button>');
 if(showPins)m.addTo(pinLayer);markers.push({item:x,marker:m});
 }
 const matchedPlaces=places.filter(x=>(!reg||x.district===reg||x.area===reg)&&(!q||[x.name,x.area,x.district,x.real_life].join(" ").toLowerCase().includes(q)));
 for(const x of matchedPlaces){if(!Number.isFinite(+x.x)||!Number.isFinite(+x.y))continue;
 const m=L.marker([-Number(x.y),Number(x.x)],{icon:placeIcon()});
-m.bindPopup('<b>'+esc(x.name)+'</b><br><small>'+esc(x.area||x.district||"Место")+'</small><br><span class="source-tag">Названное место</span>');
+m.bindPopup('<b>'+esc(displayName(x))+'</b><br><small>Район: '+esc(ruText(x.area||x.district||"Место"))+'</small><br><span class="source-tag">Именованное место</span>');
 if(showPlaces)m.addTo(placeLayer);placeMarkers.push({item:x,marker:m});
 }
 $("visible").textContent=matching.length+matchedPlaces.length;
