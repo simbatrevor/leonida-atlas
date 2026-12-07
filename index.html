@@ -89,21 +89,23 @@ body.map-fullscreen .mapnote{display:none}
   section#progress .panel,section#notes .panel,section#about .panel{margin-top:12px}
 }
 @media(min-width:761px){.map-actions{display:flex}}
+
+.filter-select{display:block;width:100%;min-height:42px;margin:6px 0;background:#202b35;border:1px solid #465767;border-radius:11px;padding:10px;color:#f3f6f8}.reset-filter{width:100%;margin-top:9px;background:#243744;border-color:#587181}
+body.map-app{height:100dvh;overflow:hidden;background:#0d141b;color:#edf3f5}body.map-app header{display:none}body.map-app main{max-width:none;margin:0;padding:0}body.map-app #maptab{display:block;height:100dvh;min-height:100dvh}body.map-app .layout{display:block}body.map-app .mapwrap{position:fixed;inset:0;z-index:1}body.map-app #map{height:100dvh!important;width:100vw!important;min-height:0;border:0;border-radius:0}
+body.map-app .toolbar{position:fixed;z-index:2200;top:calc(12px + env(safe-area-inset-top));left:14px;right:170px;max-width:560px;margin:0;display:block}body.map-app .toolbar input{width:100%;height:46px;background:#111c26ed;border:1px solid #506373;border-radius:14px;padding:0 15px;box-shadow:0 6px 24px #0005;backdrop-filter:blur(16px)}body.map-app .map-actions{position:fixed;z-index:2300;top:calc(12px + env(safe-area-inset-top));right:12px;display:flex;gap:7px}body.map-app .map-actions button{height:46px;background:#15232ddd;border:1px solid #506373;color:#f4f7f8;border-radius:13px;padding:0 13px;font-size:12px;box-shadow:0 6px 24px #0005}
+body.map-app .side{position:fixed;z-index:2400;top:calc(68px + env(safe-area-inset-top));right:12px;bottom:calc(74px + env(safe-area-inset-bottom));width:min(390px,calc(100vw - 24px));max-height:none;overflow:auto;display:none;background:#101b25f5;border:1px solid #465969;border-radius:18px;padding:10px;box-shadow:0 16px 48px #0009;backdrop-filter:blur(20px)}body.map-app.filters-open .side{display:block}body.map-app .side-head{position:sticky;top:-10px;z-index:10;margin:-10px -10px 10px;padding:12px;background:#182735f7;border-bottom:1px solid #405363;border-radius:17px 17px 0 0}body.map-app .side .panel{background:#172530;border:1px solid #344957;border-radius:14px;padding:12px;margin:0 0 9px}body.map-app .side .panel h2{color:#eaf1f3;font-size:13px}body.map-app .checkrow{padding:5px 0;color:#d4dfe3}body.map-app .legend button{background:#202f3b;border-color:#405565;border-radius:9px;color:#e8eff2}
+body.map-app nav{position:fixed;z-index:1800;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));width:min(460px,calc(100vw - 24px));display:flex;justify-content:space-around;gap:4px;padding:6px;background:#111e29ef;border:1px solid #465969;border-radius:16px;box-shadow:0 8px 30px #0007;backdrop-filter:blur(16px)}body.map-app nav button{flex:1;background:transparent;border:0;padding:10px 6px;font-size:11px;color:#c5d1d6}body.map-app nav button.active{background:#b4d5c7;color:#12231f;border-radius:11px}body.map-app .map-brand{display:block;position:fixed;z-index:2100;left:14px;bottom:calc(76px + env(safe-area-inset-bottom));background:#111e29dc;border:1px solid #465969;border-radius:10px;padding:7px 10px;font-size:10px;letter-spacing:.08em;pointer-events:none}body.map-app .map-brand span{color:#9ed7c5}body.map-app .stats,body.map-app .mapnote{display:none!important}body.map-app .leaflet-control-zoom{margin-top:calc(70px + env(safe-area-inset-top))!important}body.map-app .leaflet-control-attribution{font-size:9px;background:#101b25c9;color:#b9c6cc}body.map-app .leaflet-control-attribution a{color:#9ed7c5}
+@media(max-width:760px){body.map-app .toolbar{left:10px;right:10px;top:calc(10px + env(safe-area-inset-top));max-width:none;padding-right:116px}body.map-app .map-actions{top:calc(10px + env(safe-area-inset-top));right:10px}body.map-app .map-actions button{padding:0 10px;font-size:11px}body.map-app .side{left:8px;right:8px;top:calc(66px + env(safe-area-inset-top));bottom:calc(76px + env(safe-area-inset-bottom));width:auto;max-height:none}body.map-app .map-brand{left:10px;bottom:calc(76px + env(safe-area-inset-bottom))}body.map-app nav{left:10px;right:10px;transform:none;width:auto;bottom:calc(8px + env(safe-area-inset-bottom))}body.map-app nav button{font-size:10px;padding:10px 3px}body.map-app .leaflet-control-zoom{display:none}}
 </style>
 </head>
-<body>
+<body class="map-app">
 <header><div><h1>LEONIDA ATLAS</h1><p>Интерактивный атлас и трекер GTA VI</p></div><span class="pill">РУССКАЯ ВЕРСИЯ</span></header>
 <nav>
 <button class="active" data-tab="maptab">Карта</button><button data-tab="progress">Мой прогресс</button><button data-tab="notes">Мои отметки</button><button data-tab="about">О проекте</button>
 </nav>
 <main>
 <section id="maptab">
-<div class="toolbar">
-<input id="search" placeholder="Поиск: место, предмет, активность…">
-<select id="category" aria-label="Группа объектов"><option value="">Все группы объектов</option><option value="collectibles">Коллекционные предметы</option><option value="activities">Занятия и испытания</option><option value="crime">Криминал и ограбления</option><option value="places">Места и службы</option><option value="other">Прочие находки</option></select>
-<select id="region"><option value="">Все районы</option></select>
-<button id="reset">Сбросить</button>
-</div>
+<div class="toolbar"><input id="search" placeholder="Поиск по карте: место, предмет, активность…"></div>
 <div class="stats">
 <div class="stat"><b id="total">…</b> объектов загружено</div>
 <div class="stat"><b id="visible">0</b> на экране</div>
@@ -111,17 +113,19 @@ body.map-fullscreen .mapnote{display:none}
 <div class="stat"><b id="percent">0%</b> прогресс</div>
 </div>
 <div class="layout">
-<div class="mapwrap"><div id="map"></div><div class="mapnote">Положение объектов — данные сообщества, не официальные координаты Rockstar</div><div class="map-actions"><button id="filtersToggle" aria-expanded="false">☷ Фильтры</button><button id="fullscreenToggle" aria-label="Развернуть карту">⛶ На весь экран</button></div><div class="map-brand">LEONIDA ATLAS <span>GTA VI</span></div></div>
-<aside class="side"><div class="side-head"><strong>Настройки карты</strong><button id="closeFilters" type="button" aria-label="Закрыть фильтры">✕ Закрыть</button></div>
-<div class="panel"><h2>Слои карты</h2>
-<div class="row"><button id="night" class="active">Ночная</button><button id="day">Дневная</button></div>
-<label class="checkrow"><input type="checkbox" id="showPlaces" checked> Названные места</label>
-<label class="checkrow"><input type="checkbox" id="showPins" checked> Игровые объекты</label>
-<label class="checkrow"><input type="checkbox" id="hideFound"> Скрыть найденное</label><h2 style="margin-top:12px">Обозначения объектов</h2><div id="legend" class="legend"></div>
-<p class="muted" id="loadStatus">Загрузка каталога…</p>
-</div>
-<div class="panel"><h2>Результаты поиска</h2><div id="results" class="muted">Начни вводить название или выбери категорию.</div></div>
-</aside>
+<div class="mapwrap"><div id="map"></div><div class="mapnote">Положение объектов — данные сообщества, не официальные координаты Rockstar</div><div class="map-actions"><button id="filtersToggle" aria-expanded="false">☷ Фильтры</button><button id="fullscreenToggle" aria-label="Переключить режим карты">↙ Обычный вид</button></div><div class="map-brand">LEONIDA ATLAS <span>GTA VI</span></div></div>
+<aside class="side"><div class="side-head"><strong>Фильтры и настройки карты</strong><button id="closeFilters" type="button" aria-label="Закрыть фильтры">✕ Закрыть</button></div>
+<div class="panel"><h2>Категория объектов</h2>
+<select id="category" aria-label="Категория объектов" class="filter-select"><option value="">Все категории</option><option value="collectibles">Коллекционные предметы</option><option value="activities">Занятия и испытания</option><option value="crime">Криминал и тайники</option><option value="services">Магазины и услуги</option><option value="transport">Транспорт и перемещение</option><option value="weapons">Оружие и экипировка</option><option value="locations">Места и достопримечательности</option><option value="leisure">Отдых, спорт и природа</option><option value="other">Прочие объекты</option></select>
+<h2 style="margin-top:12px">Что именно ищем?</h2><select id="typeFilter" aria-label="Тип объекта" class="filter-select"><option value="">Все типы объектов</option></select>
+<h2 style="margin-top:12px">Район или местность</h2><select id="region" aria-label="Район карты" class="filter-select"><option value="">Все районы</option></select>
+<button id="reset" class="reset-filter">Сбросить все фильтры</button></div>
+<div class="panel"><h2>Слои карты</h2><div class="row"><button id="night" class="active">Ночная</button><button id="day">Дневная</button></div>
+<label class="checkrow"><input type="checkbox" id="showPlaces" checked> Подписи: города, районы и улицы</label>
+<label class="checkrow"><input type="checkbox" id="showPins" checked> Игровые объекты и находки</label>
+<label class="checkrow"><input type="checkbox" id="hideFound"> Скрыть уже найденное</label>
+<h2 style="margin-top:12px">Быстрые категории</h2><div id="legend" class="legend"></div><p class="muted" id="loadStatus">Загрузка каталога…</p></div>
+<div class="panel"><h2>Результаты поиска</h2><div id="results" class="muted">Начни вводить название или выбери категорию.</div></div></aside>
 </div>
 </section>
 <section id="progress" class="hidden">
@@ -193,19 +197,33 @@ function displayName(x){return String(x?.name||x?.type||"Объект").trim()}
 
 function emojiFor(k,name=""){const t=(k+" "+name).toLowerCase();if(t.includes("meteor"))return "☄️";if(t.includes("flamingo"))return "🦩";if(t.includes("scoop")||t.includes("package")||t.includes("loot"))return "📦";if(t.includes("card"))return "🃏";if(t.includes("weapon")||t.includes("gun"))return "🔫";if(t.includes("safe"))return "🔐";if(t.includes("bank"))return "🏦";if(t.includes("stunt")||t.includes("jump"))return "🏍️";if(t.includes("race"))return "🏁";if(t.includes("fish"))return "🎣";if(t.includes("hunt"))return "🏹";if(t.includes("event"))return "❗";if(t.includes("vehicle")||t.includes("car"))return "🚗";if(t.includes("gas station")||t.includes("gas-station"))return "⛽";if(t.includes("atm"))return "🏧";if(t.includes("bus"))return "🚌";if(t.includes("train"))return "🚉";if(t.includes("ferry"))return "⛴️";if(t.includes("gun"))return "🔫";if(t.includes("jewel"))return "💎";if(t.includes("bar")||t.includes("club"))return "🍸";if(t.includes("food")||t.includes("cafe")||t.includes("restaurant"))return "🍔";if(t.includes("shop")||t.includes("store"))return "🛍️";if(t.includes("hotel"))return "🛏️";if(t.includes("police"))return "🚓";if(t.includes("hospital"))return "🏥";if(t.includes("transport")||t.includes("airport"))return "🚉";if(t.includes("animal")||t.includes("wildlife"))return "🐊";if(t.includes("nature")||t.includes("park"))return "🌴";if(t.includes("art")||t.includes("mural"))return "🎨";if(t.includes("book")||t.includes("magazine"))return "📚";if(t.includes("bridge"))return "🌉";if(t.includes("water")||t.includes("underwater"))return "🐚";if(t.includes("treasure")||t.includes("doubloon"))return "💰";if(t.includes("bottle"))return "🍾";if(t.includes("meditation"))return "🧘";return catMeta[k]?.icon||"📍"}
 function makeIcon(x){const raw=String(x.id||"").replace(/-\d+$/,"");const type=pinSet.has(raw)?raw:(pinSet.has(x.kind)?x.kind:null);if(type)return L.divIcon({className:"la-pin-icon",html:'<img src="'+BASE+'/icons/pins/'+encodeURIComponent(type)+'.webp" alt="">',iconSize:[30,35],iconAnchor:[15,32],popupAnchor:[0,-29]});const colour=catMeta[x.kind]?.colour||"#b9d59b";return L.divIcon({className:"la-pin-icon",html:'<div class="la-emoji-pin" style="--pin-color:'+colour+'">'+emojiFor(x.kind,x.type||x.name)+'</div>',iconSize:[32,32],iconAnchor:[16,16]})}
-function placeIcon(){return L.divIcon({className:"la-pin-icon",html:'<div class="la-place-pin">🏙️</div>',iconSize:[30,30],iconAnchor:[15,15]})}
-function groupKeyFor(x){const raw=String(x.group||catMeta[x.kind]?.group||"Other").toLowerCase();if(raw.includes("collect"))return "collectibles";if(raw.includes("activit")||raw.includes("stunt")||raw.includes("race"))return "activities";if(raw.includes("crime"))return "crime";if(raw.includes("place"))return "places";return "other"}
-function renderLegend(){const counts={collectibles:0,activities:0,crime:0,places:0,other:0};locations.forEach(x=>counts[groupKeyFor(x)]++);const labels={collectibles:"Коллекционные предметы",activities:"Занятия и испытания",crime:"Криминал и ограбления",places:"Места и службы",other:"Прочие находки"};const icons={collectibles:"🃏",activities:"🏁",crime:"🔐",places:"🏙️",other:"📍"};$("legend").innerHTML=Object.keys(labels).map(k=>'<button data-legend="'+k+'"><span class="emoji">'+icons[k]+'</span><span>'+labels[k]+' ('+counts[k]+')</span></button>').join("")}
+function placeIcon(){return L.divIcon({className:"la-pin-icon",html:'<div class="la-place-pin">📍</div>',iconSize:[30,30],iconAnchor:[15,15]})}
+function groupKeyFor(x){
+ const k=String(x.kind||"").replace(/^ext_/,"").toLowerCase(),raw=String(x.group||catMeta[x.kind]?.group||"").toLowerCase();
+ const groups={collectibles:["flamingo","card","waink","magazine","underwater","kenton","playlist","package","meteorite","treasure","bottle","bookswap","mural","streetart","easteregg"],activities:["hoop","bret","stunt","race","drone","range","arcade","fishing","hunting","meditation","basejump","bridge","knife"],crime:["gang","bank","smash","store","safe","towatm","payday"],weapons:["weapon"],services:["shop","fence","safehouse","food","hotel","civic"],transport:["vehicle","transport"],locations:["building","place"],leisure:["leisure","nature"]};
+ for(const [group,keys] of Object.entries(groups))if(keys.includes(k))return group;
+ if(raw.includes("collect"))return "collectibles";
+ if(raw.includes("activit")||raw.includes("stunt")||raw.includes("race"))return "activities";
+ if(raw.includes("crime")||raw.includes("robber"))return "crime";
+ if(raw.includes("weapon"))return "weapons";
+ if(raw.includes("transport"))return "transport";
+ if(raw.includes("service")||raw.includes("shop"))return "services";
+ if(raw.includes("place")||raw.includes("landmark"))return "locations";
+ if(raw.includes("leisure")||raw.includes("sport"))return "leisure";
+ return "other";
+}
+function renderTypeOptions(){const el=$("typeFilter"),selected=el.value,kinds=[...new Set(locations.map(x=>x.kind).filter(Boolean))].sort((a,b)=>titleKind(a).localeCompare(titleKind(b),"ru"));el.innerHTML='<option value="">Все типы объектов</option>'+kinds.map(k=>'<option value="'+esc(k)+'">'+esc(titleKind(k))+'</option>').join("");if(kinds.includes(selected))el.value=selected;}
+function renderLegend(){const counts={collectibles:0,activities:0,crime:0,services:0,transport:0,weapons:0,locations:0,leisure:0,other:0};locations.forEach(x=>counts[groupKeyFor(x)]++);const labels={collectibles:"Коллекционные предметы",activities:"Занятия и испытания",crime:"Криминал и тайники",services:"Магазины и услуги",transport:"Транспорт",weapons:"Оружие и экипировка",locations:"Места и ориентиры",leisure:"Отдых, спорт и природа",other:"Прочее"};const icons={collectibles:"🃏",activities:"🏁",crime:"🔐",services:"🛍️",transport:"🚗",weapons:"🔫",locations:"📍",leisure:"🌴",other:"📌"};$("legend").innerHTML=Object.keys(labels).map(k=>'<button data-legend="'+k+'"><span class="emoji">'+icons[k]+'</span><span>'+labels[k]+' ('+counts[k]+')</span></button>').join("")}
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 map=L.map("map",{crs:L.CRS.Simple,minZoom:-2,maxZoom:7,zoomSnap:.25,zoomDelta:.5,preferCanvas:true,attributionControl:true});
 map.setView([-512,512],0);
 
 function setFiltersOpen(open){document.body.classList.toggle("filters-open",!!open);$("filtersToggle").setAttribute("aria-expanded",String(!!open));$("filtersToggle").textContent=open?"✕ Закрыть фильтры":"☷ Фильтры";setTimeout(()=>map.invalidateSize({animate:false}),140)}
-function setMapFullscreen(on){document.body.classList.toggle("map-fullscreen",!!on);if(!on)setFiltersOpen(false);$("fullscreenToggle").textContent=on?"↙ Вернуться":"⛶ На весь экран";setTimeout(()=>map.invalidateSize({animate:false}),180)}
-$("fullscreenToggle").addEventListener("click",()=>setMapFullscreen(!document.body.classList.contains("map-fullscreen")));
+function setMapFullscreen(on){document.body.classList.toggle("map-app",!!on);if(!on)setFiltersOpen(false);$("fullscreenToggle").textContent=on?"↙ Обычный вид":"⛶ На весь экран";setTimeout(()=>map.invalidateSize({animate:false}),220)}
+$("fullscreenToggle").addEventListener("click",()=>setMapFullscreen(!document.body.classList.contains("map-app")));
 $("filtersToggle").addEventListener("click",()=>setFiltersOpen(!document.body.classList.contains("filters-open")));
 $("closeFilters").addEventListener("click",()=>setFiltersOpen(false));
-document.addEventListener("keydown",e=>{if(e.key==="Escape"){setFiltersOpen(false);if(document.body.classList.contains("map-fullscreen"))setMapFullscreen(false)}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){setFiltersOpen(false);if(document.body.classList.contains("map-app"))setMapFullscreen(false)}});
 window.addEventListener("orientationchange",()=>setTimeout(()=>map.invalidateSize({animate:false}),300));
 window.addEventListener("resize",()=>setTimeout(()=>map.invalidateSize({animate:false}),100));
 
@@ -225,9 +243,9 @@ function pointPopup(x,sourceLabel,isFound){
 map.on("popupopen",e=>{const btn=e.popup.getElement()?.querySelector("[data-found-id]");if(btn)btn.addEventListener("click",()=>window.toggleFound?.(btn.dataset.foundId))});
 function draw(){
 pinLayer.clearLayers();placeLayer.clearLayers();markers=[];placeMarkers=[];
-const cat=$("category").value,reg=$("region").value,q=$("search").value.trim().toLowerCase(),hide=$("hideFound").checked;
+const cat=$("category").value,type=$("typeFilter").value,reg=$("region").value,q=$("search").value.trim().toLowerCase(),hide=$("hideFound").checked;
 const showPins=$("showPins").checked,showPlaces=$("showPlaces").checked;
-const matching=locations.filter(x=>(!cat||groupKeyFor(x)===cat)&&(!reg||x.district===reg||x.area===reg)&&(!hide||!foundSet.has(x.id))&&(!q||[x.name,x.type,displayName(x),titleKind(x.kind),areaRu(x.district),areaRu(x.area),ruText(x.description),ruText(x.note)].join(" ").toLowerCase().includes(q)));
+const matching=locations.filter(x=>(!cat||groupKeyFor(x)===cat)&&(!type||x.kind===type)&&(!reg||x.district===reg||x.area===reg)&&(!hide||!foundSet.has(x.id))&&(!q||[x.name,x.type,displayName(x),titleKind(x.kind),areaRu(x.district),areaRu(x.area),ruText(x.description),ruText(x.note)].join(" ").toLowerCase().includes(q)));
 for(const x of matching){if(!Number.isFinite(+x.x)||!Number.isFinite(+x.y))continue;
 const detail=ruText(x.description||x.note||"");
 const sourceLabel=x.source==="gtadb"?"Источник: GTADB · лицензия CC BY 4.0":x.source==="gtavimap"?"Источник: GTAVIMap":x.source==="gta6help"?"Источник: GTA6Help · лицензия CC BY 4.0":"Источник: Open GTA 6 Map · лицензия CC BY 4.0";
@@ -279,21 +297,22 @@ extStatus="; дополнительно загружено "+externalCount+" т�
 }catch(e){extStatus="; дополнительный каталог временно недоступен"}
 const known=new Set(catList.map(x=>x.key));
 [...new Set(locations.map(x=>x.kind).filter(k=>!known.has(k)))].forEach(k=>{const sample=locations.find(x=>x.kind===k),label=ruText(sample?.type||titleKind(k));catMeta[k]={key:k,name:label,group:sample?.group||"Other",icon:emojiFor(k,sample?.type),colour:"#a8c7e0"}});
-const regions=[...new Set([...locations,...places].flatMap(x=>[x.district,x.area]).filter(Boolean))].sort((a,b)=>ruText(a).localeCompare(ruText(b),"ru"));
-regions.forEach(x=>$("region").add(new Option(areaRu(x),x)));
+const regionValues=[...new Set([...locations,...places].map(x=>x.district||x.area).filter(Boolean))];const regions=regionValues.filter(v=>!/(?:\\b(?:St|Street|Ave|Avenue|Dr|Drive|Blvd|Boulevard|Rd|Road|Hwy|Highway|Cswy|Causeway|Cir|Circle|Ln|Lane|Pkwy|Parkway)\\b|\\bRoute\\s*\\d)/i.test(String(v))).sort((a,b)=>ruText(a).localeCompare(ruText(b),"ru"));
+regions.forEach(x=>$("region").add(new Option(areaRu(x),x)));renderTypeOptions();
 $("loadStatus").textContent="Каталог: "+locations.length+" объектов, "+places.length+" названных мест"+extStatus+". Значки и группировка включены.";
 updateStats();renderLegend();draw();renderProgress();renderNotes();renderUserPins();
 }catch(e){$("loadStatus").textContent="Не удалось загрузить основной каталог. Проверь подключение к интернету и обнови страницу.";$("results").textContent="Данные карты временно недоступны."}
 }
 $("legend").addEventListener("click",e=>{const k=e.target.closest("[data-legend]")?.dataset.legend;if(k){$("category").value=k;draw()}});
-["search","category","region","hideFound","showPins","showPlaces"].forEach(id=>$(id).addEventListener(id==="search"?"input":"change",draw));
-$("reset").onclick=()=>{$("search").value="";$("category").value="";$("region").value="";$("hideFound").checked=false;draw()};
+["search","category","typeFilter","region","hideFound","showPins","showPlaces"].forEach(id=>$(id).addEventListener(id==="search"?"input":"change",draw));
+$("reset").onclick=()=>{$("search").value="";$("category").value="";$("typeFilter").value="";$("region").value="";$("hideFound").checked=false;draw()};
 $("night").onclick=()=>{tiles.setUrl(BASE+"/tiles/night/{z}/{z},{y},{x}.webp");$("night").classList.add("active");$("day").classList.remove("active")};
 $("day").onclick=()=>{tiles.setUrl(BASE+"/tiles/day/{z}/{z},{y},{x}.webp");$("day").classList.add("active");$("night").classList.remove("active")};
 $("export").onclick=()=>{const blob=new Blob([JSON.stringify({version:2,found:[...foundSet],pins:myPins},null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="leonida-atlas-backup.json";a.click();URL.revokeObjectURL(a.href)};
 $("import").onclick=()=>$("importFile").click();
 $("importFile").onchange=async e=>{try{const d=JSON.parse(await e.target.files[0].text());if(!Array.isArray(d.found)||!Array.isArray(d.pins))throw Error();foundSet.clear();d.found.forEach(x=>foundSet.add(x));myPins=d.pins;localStorage.setItem("la_pins",JSON.stringify(myPins));save();draw();renderNotes();renderUserPins();alert("Резервная копия импортирована")}catch{alert("Файл резервной копии не распознан")}};
-document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x===b));["maptab","progress","notes","about"].forEach(t=>$(t).classList.toggle("hidden",t!==b.dataset.tab));if(b.dataset.tab==="maptab")setTimeout(()=>map.invalidateSize(),100);setFiltersOpen(false);if(b.dataset.tab==="progress")renderProgress()});
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x===b));["maptab","progress","notes","about"].forEach(t=>$(t).classList.toggle("hidden",t!==b.dataset.tab));setMapFullscreen(b.dataset.tab==="maptab");if(b.dataset.tab==="maptab")setTimeout(()=>map.invalidateSize(),180);if(b.dataset.tab==="progress")renderProgress()});
+$("fullscreenToggle").textContent="↙ Обычный вид";
 if(window.Telegram?.WebApp){Telegram.WebApp.ready();Telegram.WebApp.expand();Telegram.WebApp.setHeaderColor("#17231b");Telegram.WebApp.setBackgroundColor("#101812")}
 load();
 </script>
