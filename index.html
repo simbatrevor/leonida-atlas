@@ -162,6 +162,7 @@ body.map-app .tool-dock button small{font-size:9px;white-space:nowrap;color:#c0c
 @media(min-width:761px){body.map-app .tool-dock{bottom:18px}body.map-app .side{bottom:90px}}
 @media(max-width:390px){body.map-app .tool-dock{gap:1px;padding:5px}body.map-app .tool-dock button{min-width:43px;padding:3px}body.map-app .tool-dock button small{font-size:8px}}
 body:not(.map-app) .tool-dock{display:none!important}
+body.map-app #notes.notes-overlay{display:block!important;position:fixed;z-index:2500;top:calc(68px + env(safe-area-inset-top));left:12px;right:12px;bottom:calc(82px + env(safe-area-inset-bottom));min-height:0;padding:12px;overflow:auto;background:#101b25f5;border:1px solid #465969;border-radius:18px;box-shadow:0 16px 48px #0009;backdrop-filter:blur(20px)}body.map-app #notes.notes-overlay .panel{margin:0;background:transparent;border:0;padding:4px}body.map-app #notes.notes-overlay .notes-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}body.map-app #notes.notes-overlay .notes-head h2{margin:0}body.map-app #notes.notes-overlay .notes-close{padding:8px 12px;border-radius:10px;background:#243744;color:#fff;border:1px solid #587181}
 
 </style>
 </head>
@@ -209,7 +210,7 @@ body:not(.map-app) .tool-dock{display:none!important}
 <div class="panel"><h2>Мой прогресс</h2><div id="progressContent">Загружаем данные…</div><p class="muted">Отметки сохраняются в браузере этого устройства. Для переноса используй экспорт JSON.</p><div class="row"><button id="export">Экспорт прогресса</button><button id="import">Импорт прогресса</button><input id="importFile" type="file" accept="application/json" class="hidden"></div></div>
 </section>
 <section id="notes" class="hidden">
-<div class="panel"><h2>Личные отметки</h2><p class="muted">Добавляй собственные заметки и точки на карту. Нажми «Добавить точку», затем выбери место на карте.</p><button id="addPin">Добавить точку на карте</button><div id="myNotes"></div></div>
+<div class="panel"><div class="notes-head"><h2>Мои отметки</h2><button id="closeNotes" class="notes-close" type="button">Закрыть ✕</button></div><p class="muted">Добавляй собственные заметки и точки на карту. Нажми «Добавить точку», затем выбери место на карте.</p><button id="addPin">Добавить точку на карте</button><div id="myNotes"></div></div>
 </section>
 <section id="about" class="hidden">
 <div class="panel"><h2>О LEONIDA ATLAS</h2>
@@ -372,12 +373,12 @@ document.querySelectorAll("[data-tool]").forEach(btn=>btn.addEventListener("clic
   map.setView([-Number(chosen.item.y),Number(chosen.item.x)],Math.max(map.getZoom(),3),{animate:true});
   chosen.marker.openPopup();
  }
- if(action==="notes"){document.querySelector('nav button[data-tab="notes"]')?.click();}
+ if(action==="notes"){setFiltersOpen(false);const panel=$("notes");const open=!panel.classList.contains("notes-overlay");panel.classList.toggle("hidden",!open);panel.classList.toggle("notes-overlay",open);btn.classList.toggle("active",open);renderNotes();}
  if(action==="add"){$("addPin").click();$("loadStatus").textContent=adding?"Режим добавления: нажми на нужное место карты.":"Режим добавления точки выключен.";}
  if(action==="layers"){const layerButton=$("night").classList.contains("active")?$("day"):$("night");layerButton.click();}
 }));
 
-document.addEventListener("keydown",e=>{if(e.key==="Escape"){setFiltersOpen(false);if(document.body.classList.contains("map-app"))setMapFullscreen(false)}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){setFiltersOpen(false);$("notes").classList.add("hidden");$("notes").classList.remove("notes-overlay");document.querySelectorAll("[data-tool=notes]").forEach(b=>b.classList.remove("active"));}});
 window.addEventListener("orientationchange",()=>setTimeout(()=>map.invalidateSize({animate:false}),300));
 window.addEventListener("resize",()=>setTimeout(()=>map.invalidateSize({animate:false}),100));
 
@@ -422,8 +423,9 @@ function renderProgress(){$("progressContent").innerHTML='<p><b>'+foundSet.size+
 function renderNotes(){$("myNotes").innerHTML=myPins.map((p,i)=>'<div class="result"><strong>'+esc(p.name)+'</strong><small>Пользовательская точка</small><br><button data-my="'+i+'">Показать</button><button data-del="'+i+'">Удалить</button></div>').join("")||'<p class="muted">Пока нет личных отметок.</p>'}
 $("myNotes").addEventListener("click",e=>{const btn=e.target.closest("button"),i=btn?.dataset.my,d=btn?.dataset.del;if(i!==undefined){const marker=window.userMarkers?.[+i];if(marker){map.setView(marker.getLatLng(),Math.max(map.getZoom(),4),{animate:true});marker.openPopup()}}if(d!==undefined){myPins.splice(+d,1);localStorage.setItem("la_pins",JSON.stringify(myPins));renderNotes();renderUserPins()}});
 function renderUserPins(){if(window.userLayer)map.removeLayer(window.userLayer);window.userLayer=L.layerGroup().addTo(map);window.userMarkers=[];myPins.forEach((p,i)=>{const marker=L.marker([p.y,p.x]).bindPopup("<b>"+esc(p.name)+"</b><br>Моя отметка");window.userMarkers[i]=marker;marker.addTo(window.userLayer)})}
-map.on("click",e=>{if(!adding)return;adding=false;const name=prompt("Название личной отметки:");if(name&&name.trim()){myPins.push({name:name.trim(),x:e.latlng.lng,y:e.latlng.lat});localStorage.setItem("la_pins",JSON.stringify(myPins));renderNotes();renderUserPins()}$("addPin").textContent="Добавить точку на карте"});
-$("addPin").onclick=()=>{adding=!adding;$("addPin").textContent=adding?"Нажми на нужное место карты…":"Добавить точку на карте"};
+map.on("click",e=>{if(!adding){map.closePopup();return;}adding=false;const name=prompt("Название личной отметки:");if(name&&name.trim()){myPins.push({name:name.trim(),x:e.latlng.lng,y:e.latlng.lat});localStorage.setItem("la_pins",JSON.stringify(myPins));renderNotes();renderUserPins()}$("addPin").textContent="Добавить точку на карте"});
+$("addPin").onclick=()=>{adding=!adding;$("addPin").textContent=adding?"Нажми на нужное место карты…":"Добавить точку на карте";if(adding){$("notes").classList.add("hidden");$("notes").classList.remove("notes-overlay");document.querySelectorAll("[data-tool=notes]").forEach(b=>b.classList.remove("active"));}};
+$("closeNotes").onclick=()=>{$("notes").classList.add("hidden");$("notes").classList.remove("notes-overlay");document.querySelectorAll("[data-tool=notes]").forEach(b=>b.classList.remove("active"));};
 async function load(){
 try{
 const [a,b,c,pins]=await Promise.all([fetch(BASE+"/data/locations.json").then(r=>{if(!r.ok)throw Error("locations");return r.json()}),fetch(BASE+"/data/places.json").then(r=>r.json()),fetch(BASE+"/data/categories.json").then(r=>r.json()),fetch(BASE+"/icons/pins/index.json").then(r=>r.json()).catch(()=>[])]);
