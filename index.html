@@ -473,7 +473,7 @@ $("export").onclick=()=>{const blob=new Blob([JSON.stringify({version:2,found:[.
 $("import").onclick=()=>$("importFile").click();
 $("importFile").onchange=async e=>{try{const d=JSON.parse(await e.target.files[0].text());if(!Array.isArray(d.found)||!Array.isArray(d.pins))throw Error();foundSet.clear();d.found.forEach(x=>foundSet.add(x));myPins=d.pins;localStorage.setItem("la_pins",JSON.stringify(myPins));save();draw();renderNotes();renderUserPins();alert("Резервная копия импортирована")}catch{alert("Файл резервной копии не распознан")}};
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x===b));["maptab","progress","notes","about"].forEach(t=>$(t).classList.toggle("hidden",t!==b.dataset.tab));if(b.dataset.tab!=="maptab")setMapFullscreen(false);if(b.dataset.tab==="maptab")requestAnimationFrame(()=>map.invalidateSize({animate:false}));if(b.dataset.tab==="progress")renderProgress()});
-if(window.Telegram?.WebApp){Telegram.WebApp.ready();Telegram.WebApp.expand();Telegram.WebApp.setHeaderColor("#17231b");Telegram.WebApp.setBackgroundColor("#101812");setMapFullscreen(true)}else{setMapFullscreen(false)}
+if(window.Telegram?.WebApp){Telegram.WebApp.ready();Telegram.WebApp.expand();Telegram.WebApp.setHeaderColor("#17231b");Telegram.WebApp.setBackgroundColor("#101812")}setMapFullscreen(true);
 load();
 </script>
 </body></html>
