@@ -636,7 +636,10 @@ function openResultPoint(id){const o=locations.find(x=>x.id===id);if(!o)return;c
 map.on("popupopen",()=>{$("results").classList.add("hidden")});
 function renderProgress(){
  const all=trackedLocations(),done=all.filter(isLocationFound).length,pct=all.length?Math.round(done/all.length*100):0;
- $("progressContent").innerHTML='<p><b>'+done+'</b> найдено из <b>'+all.length+'</b> отслеживаемых игровых объектов · '+pct+'%</p><div class="progress-bar"><span style="width:'+pct+'%"></span></div><p class="muted">Объединённые точки учитываются как один объект, даже если у них несколько источников. Данные хранятся на этом устройстве; для переноса используй экспорт JSON.</p>';
+ const stats=new Map();
+ for(const x of all){const key=groupKeyFor(x);if(!stats.has(key))stats.set(key,{total:0,done:0});const row=stats.get(key);row.total++;if(isLocationFound(x))row.done++}
+ const rows=filterGroups.filter(g=>stats.has(g.key)).map(g=>{const row=stats.get(g.key),rate=row.total?Math.round(row.done/row.total*100):0;return '<div class="progress-category"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><span>'+g.icon+' '+esc(g.label)+'</span><b>'+row.done+' / '+row.total+'</b></div><div class="progress-bar" style="height:6px;margin:5px 0 11px"><span style="width:'+rate+'%"></span></div></div>'}).join("");
+ $("progressContent").innerHTML='<p><b>'+done+'</b> найдено из <b>'+all.length+'</b> отслеживаемых игровых объектов · '+pct+'%</p><div class="progress-bar"><span style="width:'+pct+'%"></span></div><h3 style="margin:18px 0 8px">Прогресс по категориям</h3>'+rows+'<p class="muted">Объединённые точки учитываются как один объект, даже если у них несколько источников. Данные хранятся на этом устройстве; для переноса используй экспорт JSON.</p>';
 }
 function closePanels(){for(const id of ["progress","notes","about"]){$(id).classList.add("hidden");$(id).classList.remove("progress-overlay","notes-overlay","about-overlay")}document.querySelectorAll("[data-tool=notes]").forEach(b=>b.classList.remove("active"));$("quickMenu").classList.add("hidden");const more=document.querySelector('[data-tool="more"]');if(more)more.setAttribute("aria-expanded","false");$("dockSearchPanel").classList.add("hidden");$("results").classList.add("hidden");const searchBtn=document.querySelector('[data-tool="search"]');if(searchBtn){searchBtn.classList.remove("active");searchBtn.setAttribute("aria-expanded","false")}setFiltersOpen(false)}
 function renderNotes(){$("myNotes").innerHTML=myPins.map((p,i)=>'<div class="result"><strong>'+esc(p.name)+'</strong><small>Пользовательская точка</small><br><button data-my="'+i+'">Показать</button><button data-del="'+i+'">Удалить</button></div>').join("")||'<p class="muted">Пока нет личных отметок.</p>'}
@@ -691,7 +694,7 @@ async function ensureExternalCatalog(){
   const known=new Set((cats.kinds||[]).map(x=>x.key));
   [...new Set(locations.map(x=>x.kind).filter(k=>!known.has(k)))].forEach(k=>{const sample=locations.find(x=>x.kind===k),label=ruText(sample?.type||titleKind(k));catMeta[k]={key:k,name:label,group:sample?.group||"Other",icon:emojiFor(k,sample?.type),colour:"#a8c7e0"}});
   populateRegions();externalLoaded=true;$("loadStatus").textContent="Каталог: "+locations.length+" игровых объектов; расширенный источник добавил "+externalCount+" точек. Объединено точных дублей: "+merged+".";
-  updateStats();renderLegend();draw();
+  updateStats();renderLegend();draw();renderProgress();
  }catch(e){$("loadStatus").textContent="Основная карта загружена; расширенный каталог временно недоступен.";externalPromise=null}})();
  return externalPromise;
 }
