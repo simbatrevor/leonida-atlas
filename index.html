@@ -457,12 +457,10 @@ document.querySelectorAll("[data-tool]").forEach(btn=>btn.addEventListener("clic
  if(action==="search"){$("search").focus();$("search").scrollIntoView({block:"nearest",behavior:"smooth"});}
  if(action==="filters")setFiltersOpen(!document.body.classList.contains("filters-open"));
  if(action==="random"){
-  if(!markers.length){$("showPins").checked=true;draw();}
-  const candidates=markers.filter(v=>v.marker&&v.item&&Number.isFinite(+v.item.x)&&Number.isFinite(+v.item.y));
-  if(!candidates.length){$("loadStatus").textContent="Нет точек для случайного выбора при текущих фильтрах.";return;}
-  const chosen=candidates[Math.floor(Math.random()*candidates.length)];
-  map.setView([-Number(chosen.item.y),Number(chosen.item.x)],Math.max(map.getZoom(),3),{animate:true});
-  chosen.marker.openPopup();
+  $("showPins").checked=true;draw();
+  const chooseRandom=()=>{const candidates=markers.filter(v=>v.marker&&v.item&&Number.isFinite(+v.item.x)&&Number.isFinite(+v.item.y));if(!candidates.length){$("loadStatus").textContent="Нет точек для случайного выбора при текущих фильтрах.";return;}const chosen=candidates[Math.floor(Math.random()*candidates.length)];map.setView([-Number(chosen.item.y),Number(chosen.item.x)],Math.max(map.getZoom(),3),{animate:true});chosen.marker.openPopup()};
+  if(!externalLoaded){ensureExternalCatalog().then(()=>{draw();chooseRandom()});return;}
+  chooseRandom();return;
  }
  if(action==="more"){const menu=$("quickMenu"),open=menu.classList.contains("hidden");menu.classList.toggle("hidden",!open);btn.setAttribute("aria-expanded",String(open));return;}
  if(action==="layers"){const layerButton=$("night").classList.contains("active")?$("day"):$("night");layerButton.click();}
@@ -478,7 +476,7 @@ window.addEventListener("orientationchange",()=>setTimeout(()=>map.invalidateSiz
 window.addEventListener("resize",()=>setTimeout(()=>map.invalidateSize({animate:false}),100));
 
 tiles=L.tileLayer(BASE+"/tiles/night/{z}/{z},{y},{x}.webp",{tileSize:256,maxNativeZoom:5,noWrap:true, minZoom:-2,attribution:'<a href="https://github.com/fbritoferreira/gta6" target="_blank">Open GTA 6 Map</a> · CC BY 4.0'}).addTo(map);
-const clusterLayer=opts=>typeof L.markerClusterGroup==="function"?L.markerClusterGroup(opts):L.layerGroup();const pinLayer=clusterLayer({maxClusterRadius:18,disableClusteringAtZoom:2,showCoverageOnHover:false,spiderfyOnMaxZoom:true,iconCreateFunction:c=>L.divIcon({html:'<div style="background:#263b2b;color:#f2f7ef;border:2px solid #b9d59b;border-radius:50%;width:30px;height:30px;display:grid;place-items:center;font-weight:700;font-size:10px;box-shadow:0 2px 6px #0009">' + c.getChildCount() + '</div>',className:"",iconSize:[30,30]})}).addTo(map),placeLayer=clusterLayer({maxClusterRadius:30,disableClusteringAtZoom:3,showCoverageOnHover:false,spiderfyOnMaxZoom:true,iconCreateFunction:c=>L.divIcon({html:'<div style="background:#193b2a;color:#fff;border:2px solid #8bc69b;border-radius:50%;width:28px;height:28px;display:grid;place-items:center;font-size:10px;font-weight:700">' + c.getChildCount() + '</div>',className:"",iconSize:[28,28]})}).addTo(map);
+const clusterLayer=opts=>typeof L.markerClusterGroup==="function"?L.markerClusterGroup(opts):L.layerGroup();const pinLayer=clusterLayer({maxClusterRadius:18,disableClusteringAtZoom:2,showCoverageOnHover:false,spiderfyOnMaxZoom:true,iconCreateFunction:c=>L.divIcon({html:'<div style="background:#263b2b;color:#f2f7ef;border:2px solid #b9d59b;border-radius:50%;width:30px;height:30px;display:grid;place-items:center;font-weight:700;font-size:10px;box-shadow:0 2px 6px #0009">' + c.getChildCount() + '</div>',className:"",iconSize:[30,30]})}).addTo(map),placeLayer=clusterLayer({maxClusterRadius:18,disableClusteringAtZoom:2,showCoverageOnHover:false,spiderfyOnMaxZoom:true,iconCreateFunction:c=>L.divIcon({html:'<div style="background:#193b2a;color:#fff;border:2px solid #8bc69b;border-radius:50%;width:28px;height:28px;display:grid;place-items:center;font-size:10px;font-weight:700">' + c.getChildCount() + '</div>',className:"",iconSize:[28,28]})}).addTo(map);
 function updateStats(){const all=trackedLocations(),n=all.filter(isLocationFound).length;$("found").textContent=n;$("percent").textContent=all.length?Math.round(n/all.length*100)+"%":"0%";$("total").textContent=locations.length+places.length}
 function pointPopup(x,sourceLabel,isFound){
  const detail=ruText(x.description||x.note||"");
