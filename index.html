@@ -393,9 +393,14 @@ function displayName(x){return String(x?.name||x?.type||"Объект").trim()}
 function emojiFor(k,name=""){const t=(k+" "+name).toLowerCase();if(t.includes("meteor"))return "☄️";if(t.includes("flamingo"))return "🦩";if(t.includes("scoop")||t.includes("package")||t.includes("loot"))return "📦";if(t.includes("card"))return "🃏";if(t.includes("weapon")||t.includes("gun"))return "🔫";if(t.includes("safe"))return "🔐";if(t.includes("bank"))return "🏦";if(t.includes("stunt")||t.includes("jump"))return "🏍️";if(t.includes("race"))return "🏁";if(t.includes("fish"))return "🎣";if(t.includes("hunt"))return "🏹";if(t.includes("event"))return "❗";if(t.includes("vehicle")||t.includes("car"))return "🚗";if(t.includes("gas station")||t.includes("gas-station"))return "⛽";if(t.includes("atm"))return "🏧";if(t.includes("bus"))return "🚌";if(t.includes("train"))return "🚉";if(t.includes("ferry"))return "⛴️";if(t.includes("gun"))return "🔫";if(t.includes("jewel"))return "💎";if(t.includes("bar")||t.includes("club"))return "🍸";if(t.includes("food")||t.includes("cafe")||t.includes("restaurant"))return "🍔";if(t.includes("shop")||t.includes("store"))return "🛍️";if(t.includes("hotel"))return "🛏️";if(t.includes("police"))return "🚓";if(t.includes("hospital"))return "🏥";if(t.includes("transport")||t.includes("airport"))return "🚉";if(t.includes("animal")||t.includes("wildlife"))return "🐊";if(t.includes("nature")||t.includes("park"))return "🌴";if(t.includes("art")||t.includes("mural"))return "🎨";if(t.includes("book")||t.includes("magazine"))return "📚";if(t.includes("bridge"))return "🌉";if(t.includes("water")||t.includes("underwater"))return "🐚";if(t.includes("treasure")||t.includes("doubloon"))return "💰";if(t.includes("bottle"))return "🍾";if(t.includes("meditation"))return "🧘";return catMeta[k]?.icon||"📍"}
 function makeIcon(x){const raw=String(x.id||"").replace(/-\d+$/,"");const type=pinSet.has(raw)?raw:(pinSet.has(x.kind)?x.kind:null);if(type)return L.divIcon({className:"la-pin-icon",html:'<img src="'+BASE+'/icons/pins/'+encodeURIComponent(type)+'.webp" alt="">',iconSize:[30,35],iconAnchor:[15,32],popupAnchor:[0,-29]});const colour=catMeta[x.kind]?.colour||"#b9d59b";return L.divIcon({className:"la-pin-icon",html:'<div class="la-emoji-pin" style="--pin-color:'+colour+'">'+emojiFor(x.kind,x.type||x.name)+'</div>',iconSize:[32,32],iconAnchor:[16,16]})}
 function placeIcon(){return L.divIcon({className:"la-pin-icon",html:'<div class="la-place-pin">📍</div>',iconSize:[30,30],iconAnchor:[15,15]})}
+const otherTypeGroups={"yellow loot box":"collectibles","scoop container":"collectibles","easter egg":"collectibles","doubloon":"collectibles","luxury watch":"collectibles","clothing pickups":"collectibles","wyman car":"collectibles","shipwreck":"collectibles","waink noflusher":"collectibles","car meet":"activities","vice city portal":"activities","helipad":"transport","parking garage":"transport","kitty litter lab":"crime","armor spawn":"weapons","car dealership":"services","clothing sportswear":"collectibles"};
+const otherTypeLabels={"yellow loot box":"Жёлтые ящики с добычей","scoop container":"Контейнеры SCOOP","easter egg":"Пасхалки","doubloon":"Дублоны","helipad":"Вертолётные площадки","luxury watch":"Элитные часы","parking garage":"Парковки","kitty litter lab":"Лаборатории Kitty Litter","clothing pickups":"Одежда и экипировка","wyman car":"Машины Уаймана","vice city portal":"Портал Вайс-Сити","shipwreck":"Затонувшие корабли","car meet":"Автомобильные встречи","waink noflusher":"Метки WAiNK / No Flusher","armor spawn":"Броня","car dealership":"Автосалоны","clothing sportswear":"Спортивная одежда"};
+function filterKindFor(x){const k=String(x.kind||"");if(k!=="other")return k;const t=String(x.type||x.category||"other").toLowerCase().trim();return "other_"+t.replace(/[^a-z0-9]+/g,"_").replace(/^_+|_+$/g,"")}
+function filterKindLabel(k,x){if(String(k).startsWith("other_")){const t=String(x?.type||x?.category||"").toLowerCase().trim();return otherTypeLabels[t]||translateLabel(x?.type||x?.category||String(k).slice(6).replace(/_/g," "))}return titleKind(k)}
 function groupKeyFor(x){
- const k=String(x.kind||"").replace(/^ext_/,"").toLowerCase(),raw=String(x.group||catMeta[x.kind]?.group||"").toLowerCase();
- const groups={collectibles:["flamingo","card","waink","magazine","underwater","kenton","playlist","package","meteorite","treasure","bottle","bookswap","mural","streetart","easteregg"],activities:["hoop","bret","stunt","race","drone","range","arcade","fishing","hunting","meditation","basejump","bridge","knife"],crime:["gang","bank","smash","store","safe","towatm","payday"],weapons:["weapon"],services:["shop","fence","safehouse","food","hotel","civic"],transport:["vehicle","transport"],locations:["building","place"],leisure:["leisure","nature"]};
+ const k=String(x.kind||"").replace(/^ext_/,"").toLowerCase(),raw=String(x.group||catMeta[x.kind]?.group||"").toLowerCase(),type=String(x.type||"").toLowerCase().trim();
+ if(k==="other"&&otherTypeGroups[type])return otherTypeGroups[type];
+ const groups={collectibles:["flamingo","card","waink","magazine","underwater","kenton","playlist","package","meteorite","treasure","bottle","bookswap","mural","streetart","easteregg","vehicle"],activities:["hoop","bret","stunt","race","drone","range","arcade","fishing","hunting","meditation","basejump","bridge","knife"],crime:["gang","bank","smash","store","safe","towatm","payday"],weapons:["weapon"],services:["shop","fence","food"],transport:["transport"],locations:["building","place","safehouse","hotel","civic"],leisure:["leisure","nature"]};
  for(const [group,keys] of Object.entries(groups))if(keys.includes(k))return group;
  if(raw.includes("collect"))return "collectibles";
  if(raw.includes("activit")||raw.includes("stunt")||raw.includes("race"))return "activities";
@@ -416,14 +421,14 @@ const filterGroups=[
  {key:"transport",label:"Транспорт",icon:"🚗"},
  {key:"services",label:"Магазины и услуги",icon:"🛍️"},
  {key:"leisure",label:"Спорт, отдых и природа",icon:"🌴"},
- {key:"locations",label:"Здания и ориентиры",icon:"📍"},
+ {key:"locations",label:"Места и ориентиры",icon:"📍"},
  {key:"other",label:"Прочие находки",icon:"🧭"}
 ];
 function renderTypeOptions(){}
 function renderLegend(){
  const query=String($("categorySearch")?.value||"").trim().toLocaleLowerCase("ru");
  const byKind=new Map();
- for(const x of locations){if(!x.kind)continue;const k=String(x.kind);if(!byKind.has(k))byKind.set(k,{key:k,label:titleKind(k),count:0,group:groupKeyFor(x),sample:x});byKind.get(k).count++}
+ for(const x of locations){if(!x.kind)continue;const k=filterKindFor(x);if(!byKind.has(k))byKind.set(k,{key:k,label:filterKindLabel(k,x),count:0,group:groupKeyFor(x),sample:x});byKind.get(k).count++}
  const groupsHtml=filterGroups.map(g=>{
   const items=[...byKind.values()].filter(x=>x.group===g.key&&(!query||(x.label+" "+x.key).toLocaleLowerCase("ru").includes(query))).sort((a,b)=>a.label.localeCompare(b.label,"ru"));
   if(!items.length)return "";
@@ -439,7 +444,7 @@ function renderLegend(){
   if(key!=="other"){if(opening)collapsedFilterGroups.delete(key);else collapsedFilterGroups.add(key);}
  }));
  const active=[...activeKinds];
- $("activeFilterLabel").textContent=active.length?"Выбрано типов: "+active.length+" · "+active.slice(0,3).map(titleKind).join(", ")+(active.length>3?" и ещё "+(active.length-3):""):"Показаны все игровые объекты";
+ $("activeFilterLabel").textContent=active.length?"Выбрано типов: "+active.length+" · "+active.slice(0,3).map(k=>byKind.get(k)?.label||titleKind(k)).join(", ")+(active.length>3?" и ещё "+(active.length-3):""):"Показаны все игровые объекты";
  $("showAllKinds").classList.toggle("active",!active.length);
  $("showAllKinds").textContent=active.length?"Сбросить выбор":"Все";
 }
@@ -493,7 +498,7 @@ function draw(){
 pinLayer.clearLayers();placeLayer.clearLayers();markers=[];placeMarkers=[];
 const reg=$("region").value,q=$("search").value.trim().toLowerCase(),hide=$("hideFound").checked;
 const showPins=$("showPins").checked,showPlaces=$("showPlaces").checked;
-const matching=locations.filter(x=>(!activeKinds.size||activeKinds.has(String(x.kind)))&&(!reg||x.district===reg||x.area===reg)&&(!hide||!foundSet.has(x.id))&&(!q||[x.name,x.type,displayName(x),titleKind(x.kind),areaRu(x.district),areaRu(x.area),ruText(x.description),ruText(x.note)].join(" ").toLowerCase().includes(q)));
+const matching=locations.filter(x=>(!activeKinds.size||activeKinds.has(filterKindFor(x)))&&(!reg||x.district===reg||x.area===reg)&&(!hide||!foundSet.has(x.id))&&(!q||[x.name,x.type,displayName(x),titleKind(x.kind),areaRu(x.district),areaRu(x.area),ruText(x.description),ruText(x.note)].join(" ").toLowerCase().includes(q)));
 if(showPins)for(const x of matching){if(!Number.isFinite(+x.x)||!Number.isFinite(+x.y))continue;
 const detail=ruText(x.description||x.note||"");
 const sourceLabel=x.source==="gtadb"?"Источник: GTADB · лицензия CC BY 4.0":x.source==="gtavimap"?"Источник: GTAVIMap":x.source==="gta6help"?"Источник: GTA6Help · лицензия CC BY 4.0":"Источник: Open GTA 6 Map · лицензия CC BY 4.0";
