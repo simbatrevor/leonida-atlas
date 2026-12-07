@@ -492,12 +492,7 @@ function renderLegend(){
  const unmatched=[...byKind.values()].filter(x=>!filterGroups.some(g=>g.key===x.group)&&(!query||(x.label+" "+x.key).toLocaleLowerCase("ru").includes(query)));
  const extra=unmatched.length?'<section class="filter-group"><button type="button" class="filter-group-head" data-group-toggle="other" aria-expanded="true"><span class="filter-group-title">🧭 Другие типы</span><span class="filter-group-meta">'+unmatched.filter(x=>activeKinds.has(x.key)).length+'/'+unmatched.length+' · '+unmatched.reduce((n,x)=>n+x.count,0)+' <i>−</i></span></button><div class="filter-kind-grid">'+unmatched.map(x=>'<button type="button" class="filter-kind'+(activeKinds.has(x.key)?' selected':'')+'" data-kind="'+esc(x.key)+'" aria-pressed="'+(activeKinds.has(x.key)?'true':'false')+'"><span>'+esc(emojiFor(x.key,x.label))+'</span><b>'+esc(x.label)+'</b><small>'+x.count+'</small></button>').join("")+'</div></section>':'';
  $("legend").innerHTML=groupsHtml+extra||'<p class="muted">Категории не найдены.</p>';
- $("legend").querySelectorAll("[data-group-toggle]").forEach(btn=>btn.addEventListener("click",()=>{
-  const key=btn.dataset.groupToggle,section=btn.closest(".filter-group"),grid=section?.querySelector(".filter-kind-grid");if(!grid)return;
-  const opening=grid.hidden;grid.hidden=!opening;section.classList.toggle("collapsed",!opening);btn.setAttribute("aria-expanded",String(opening));const icon=btn.querySelector("i");if(icon)icon.textContent=opening?"−":"＋";
-  if(key!=="other"){if(opening)collapsedFilterGroups.delete(key);else collapsedFilterGroups.add(key);}
- }));
- const active=[...activeKinds];
+  const active=[...activeKinds];
  $("activeFilterLabel").textContent=active.length?"Выбрано типов: "+active.length+" · "+active.slice(0,3).map(k=>byKind.get(k)?.label||titleKind(k)).join(", ")+(active.length>3?" и ещё "+(active.length-3):""):($("showPins").checked?"Показаны все игровые объекты":"Метки скрыты — нажмите «Показать все»");
  const showingAll=!active.length&&$("showPins").checked;
  $("showAllKinds").classList.toggle("active",showingAll);
@@ -642,7 +637,7 @@ async function load(){
   updateStats();renderLegend();renderDistrictLabels();draw();renderProgress();renderNotes();renderUserPins();setFiltersOpen(false);
  }catch(e){$("loadStatus").textContent="Не удалось загрузить основной каталог. Проверь подключение к интернету и обнови страницу.";$("results").textContent="Данные карты временно недоступны."}
 }
-$("legend").addEventListener("click",e=>{const k=e.target.closest("[data-kind]")?.dataset.kind;if(k){activeKinds.has(k)?activeKinds.delete(k):activeKinds.add(k);$("showPins").checked=true;renderLegend();draw();if(!externalLoaded)ensureExternalCatalog().then(()=>{renderLegend();draw()})}});
+$("legend").addEventListener("click",e=>{const groupButton=e.target.closest("[data-group-toggle]");if(groupButton){e.preventDefault();const key=groupButton.dataset.groupToggle;const section=groupButton.closest(".filter-group");const grid=section&&section.querySelector(".filter-kind-grid");if(!grid)return;const opening=grid.hasAttribute("hidden");grid.hidden=!opening;grid.style.display=opening?"":"none";section.classList.toggle("collapsed",!opening);groupButton.setAttribute("aria-expanded",String(opening));const icon=groupButton.querySelector("i");if(icon)icon.textContent=opening?"−":"＋";if(key!=="other"){if(opening)collapsedFilterGroups.delete(key);else collapsedFilterGroups.add(key);}return;}const kindButton=e.target.closest("[data-kind]");const k=kindButton&&kindButton.dataset.kind;if(k){if(activeKinds.has(k))activeKinds.delete(k);else activeKinds.add(k);$("showPins").checked=true;renderLegend();draw();if(!externalLoaded)ensureExternalCatalog().then(function(){renderLegend();draw();});}});
 $("showAllKinds").onclick=()=>{const showingAll=$("showPins").checked&&!activeKinds.size;if(showingAll){$("showPins").checked=false;$("showPlaces").checked=false;activeKinds.clear()}else{activeKinds.clear();$("showPins").checked=true;$("showPlaces").checked=false;if(!externalLoaded)ensureExternalCatalog().then(()=>{renderLegend();draw()})}renderLegend();draw()};
 $("categorySearch").addEventListener("input",renderLegend);
 ["search","region","hideFound"].forEach(id=>$(id).addEventListener(id==="search"?"input":"change",draw));$("showPins").addEventListener("change",()=>{if($("showPins").checked)ensureExternalCatalog();draw()});$("showPlaces").addEventListener("change",()=>{if($("showPlaces").checked)ensurePlacesCatalog();draw()});
