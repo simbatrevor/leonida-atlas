@@ -32,6 +32,65 @@ footer{text-align:center;color:var(--muted);font-size:10px;padding:16px}
 .leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#1a261e;color:#f1f5ef}.leaflet-popup-content{font:12px system-ui}.leaflet-control-zoom a{background:#1a261e!important;color:#fff!important;border-color:#35463a!important}.la-pin-icon{background:transparent;border:0}.la-pin-icon img{width:30px;height:35px;object-fit:contain;filter:drop-shadow(0 2px 3px #000b)}.la-emoji-pin{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:17px;background:#1a261e;border:2px solid var(--pin-color,#b9d59b);box-shadow:0 2px 6px #000b}.la-place-pin{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:#14291f;border:2px solid #8bc69b;font-size:16px;box-shadow:0 2px 6px #000b}.legend{display:grid;grid-template-columns:1fr 1fr;gap:5px;max-height:230px;overflow:auto;margin-top:8px}.legend button{font-size:10px;text-align:left;padding:6px;display:flex;align-items:center;gap:5px;min-width:0}.legend button span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.legend .emoji{font-size:15px}.source-tag{font-size:10px;color:#b9d59b;border:1px solid #405744;border-radius:5px;padding:2px 5px;display:inline-block;margin-top:5px}
 @media(max-width:760px){.layout{grid-template-columns:1fr}.toolbar{grid-template-columns:1fr 1fr}.toolbar input{grid-column:1/-1}#map{height:58vh;min-height:360px}.side{display:grid;grid-template-columns:1fr 1fr;gap:8px}.side .panel{margin:0}}
 @media(max-width:480px){.side{grid-template-columns:1fr}.stats{gap:5px}.stat{padding:6px 8px}}
+
+/* Обновлённый интерфейс карты: полноэкранный режим и мобильная панель */
+.map-actions{position:absolute;z-index:1200;top:12px;right:12px;display:flex;gap:7px}
+.map-actions button{background:#142219ed;border:1px solid #526653;color:#f3f6ef;border-radius:12px;padding:10px 13px;font-size:12px;font-weight:650;box-shadow:0 4px 18px #0005;backdrop-filter:blur(12px)}
+.map-brand{display:none}
+body.map-fullscreen .mapwrap{position:fixed!important;inset:0!important;z-index:2000!important}
+body.map-fullscreen #map{height:100dvh!important;width:100vw!important;border:0!important;border-radius:0!important}
+body.map-fullscreen header,body.map-fullscreen nav,body.map-fullscreen main>section:not(#maptab),body.map-fullscreen footer{display:none!important}
+body.map-fullscreen main{padding:0!important;margin:0!important;max-width:none!important}
+body.map-fullscreen #maptab{display:block!important}
+body.map-fullscreen .toolbar{position:fixed;z-index:2200;top:12px;left:12px;right:150px;max-width:680px;margin:0;grid-template-columns:minmax(100px,1fr) 150px 140px auto}
+body.map-fullscreen .stats{display:none}
+body.map-fullscreen .side{position:fixed;z-index:2200;right:12px;top:62px;width:min(350px,calc(100vw - 24px));max-height:calc(100dvh - 90px);overflow:auto;display:none}
+body.map-fullscreen.filters-open .side{display:block}
+body.map-fullscreen .map-brand{display:block;position:fixed;z-index:2201;left:14px;bottom:14px;background:#142219dd;padding:8px 11px;border:1px solid #526653;border-radius:10px;font-size:11px;letter-spacing:.08em;pointer-events:none}
+body.map-fullscreen .map-brand span{color:#b9d59b}
+body.map-fullscreen .map-actions{position:fixed;z-index:2300;top:12px;right:12px}
+body.map-fullscreen #filtersToggle{display:inline-flex}
+body.map-fullscreen .mapnote{display:none}
+@media(max-width:760px){
+  header{display:none}
+  body{overflow:hidden}
+  main{padding:0!important;margin:0!important;max-width:none!important}
+  #maptab{display:block;min-height:100dvh}
+  nav{position:fixed;z-index:1500;left:10px;right:10px;bottom:calc(8px + env(safe-area-inset-bottom));border:1px solid #536653;border-radius:16px;background:#142219ed;backdrop-filter:blur(14px);padding:6px;justify-content:space-around;box-shadow:0 6px 24px #0006}
+  nav button{flex:1;padding:10px 5px;font-size:11px;border:0;background:transparent}
+  .mapwrap{position:fixed;inset:0;z-index:1}
+  #map{height:100dvh!important;height:100svh!important;min-height:0!important;width:100vw;border:0;border-radius:0}
+  .toolbar{position:fixed;z-index:1300;top:calc(10px + env(safe-area-inset-top));left:10px;right:10px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px;margin:0}
+  .toolbar input{grid-column:1;min-width:0;width:100%;height:44px;background:#142219ed;border:1px solid #536653;border-radius:13px;backdrop-filter:blur(14px);box-shadow:0 4px 16px #0005}
+  .toolbar select,.toolbar #reset{display:none}
+  .map-actions{top:calc(64px + env(safe-area-inset-top));left:10px;right:10px;justify-content:space-between}
+  .map-actions button{padding:9px 12px}
+  .stats,.mapnote{display:none!important}
+  .layout{display:block}
+  .side{display:none;position:fixed;z-index:1400;left:8px;right:8px;bottom:calc(68px + env(safe-area-inset-bottom));max-height:min(62dvh,560px);overflow:auto;background:#142219f5;border:1px solid #536653;border-radius:18px;padding:9px;box-shadow:0 12px 40px #0009;backdrop-filter:blur(18px)}
+  body.filters-open .side{display:block}
+  body.filters-open .toolbar{grid-template-columns:minmax(0,1fr) auto}
+  body.filters-open .toolbar select{display:block;grid-column:1/-1;width:100%;height:40px}
+  body.filters-open .toolbar #reset{display:block;grid-column:1/-1}
+  .side .panel{margin:0 0 8px;padding:11px;background:#1a2a20;border-color:#435744}
+  .side .panel:last-child{margin-bottom:0}
+  .side .panel h2{font-size:13px}
+  .legend{grid-template-columns:1fr 1fr;max-height:180px}
+  #results{max-height:180px}
+  .map-brand{display:block;position:fixed;z-index:1200;left:12px;bottom:calc(70px + env(safe-area-inset-bottom));background:#142219d9;padding:6px 9px;border:1px solid #526653;border-radius:9px;font-size:10px;letter-spacing:.08em;pointer-events:none}
+  .map-brand span{color:#b9d59b}
+  body.map-fullscreen nav{display:none}
+  body.map-fullscreen .side{bottom:calc(10px + env(safe-area-inset-bottom));max-height:75dvh}
+  body.map-fullscreen .map-brand{display:none}
+  body.map-fullscreen .map-actions{top:calc(64px + env(safe-area-inset-top))}
+  body.map-fullscreen #fullscreenToggle{background:#b9d59b;color:#142016;border-color:#b9d59b}
+  section#progress,section#notes,section#about{padding:12px;padding-bottom:90px;min-height:100dvh;background:var(--bg);overflow:auto}
+  section#progress .panel,section#notes .panel,section#about .panel{margin-top:12px}
+}
+@media(min-width:761px){
+  .map-actions{display:none}
+  body.map-fullscreen .map-actions{display:flex}
+}
 </style>
 </head>
 <body>
@@ -54,7 +113,7 @@ footer{text-align:center;color:var(--muted);font-size:10px;padding:16px}
 <div class="stat"><b id="percent">0%</b> прогресс</div>
 </div>
 <div class="layout">
-<div class="mapwrap"><div id="map"></div><div class="mapnote">Положение объектов — данные сообщества, не официальные координаты Rockstar</div></div>
+<div class="mapwrap"><div id="map"></div><div class="mapnote">Положение объектов — данные сообщества, не официальные координаты Rockstar</div><div class="map-actions"><button id="filtersToggle" aria-expanded="false">☷ Фильтры</button><button id="fullscreenToggle" aria-label="Развернуть карту">⛶ На весь экран</button></div><div class="map-brand">LEONIDA ATLAS <span>GTA VI</span></div></div>
 <aside class="side">
 <div class="panel"><h2>Слои карты</h2>
 <div class="row"><button id="night" class="active">Ночная</button><button id="day">Дневная</button></div>
@@ -112,6 +171,14 @@ function renderLegend(){const counts={};locations.forEach(x=>counts[x.kind]=(cou
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 map=L.map("map",{crs:L.CRS.Simple,minZoom:-2,maxZoom:7,zoomSnap:.25,zoomDelta:.5,preferCanvas:true,attributionControl:true});
 map.setView([-512,512],0);
+
+function setMapFullscreen(on){document.body.classList.toggle("map-fullscreen",!!on);if(!on)document.body.classList.remove("filters-open");$("fullscreenToggle").textContent=on?"↙ Вернуться":"⛶ На весь экран";setTimeout(()=>map.invalidateSize({animate:false}),180)}
+$("fullscreenToggle").addEventListener("click",()=>setMapFullscreen(!document.body.classList.contains("map-fullscreen")));
+$("filtersToggle").addEventListener("click",()=>{const open=!document.body.classList.contains("filters-open");document.body.classList.toggle("filters-open",open);$("filtersToggle").setAttribute("aria-expanded",String(open));$("filtersToggle").textContent=open?"✕ Закрыть":"☷ Фильтры";setTimeout(()=>map.invalidateSize({animate:false}),120)});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){document.body.classList.remove("filters-open");if(document.body.classList.contains("map-fullscreen"))setMapFullscreen(false)}});
+window.addEventListener("orientationchange",()=>setTimeout(()=>map.invalidateSize({animate:false}),300));
+window.addEventListener("resize",()=>setTimeout(()=>map.invalidateSize({animate:false}),100));
+
 tiles=L.tileLayer(BASE+"/tiles/night/{z}/{z},{y},{x}.webp",{tileSize:256,maxNativeZoom:5,noWrap:true, minZoom:-2,attribution:'<a href="https://github.com/fbritoferreira/gta6" target="_blank">Open GTA 6 Map</a> · CC BY 4.0'}).addTo(map);
 const clusterLayer=opts=>typeof L.markerClusterGroup==="function"?L.markerClusterGroup(opts):L.layerGroup();const pinLayer=clusterLayer({maxClusterRadius:42,disableClusteringAtZoom:4,showCoverageOnHover:false,spiderfyOnMaxZoom:true,iconCreateFunction:c=>L.divIcon({html:'<div style="background:#263b2b;color:#f2f7ef;border:2px solid #b9d59b;border-radius:50%;width:36px;height:36px;display:grid;place-items:center;font-weight:700;font-size:11px;box-shadow:0 2px 6px #0009">'+c.getChildCount()+'</div>',className:"",iconSize:[36,36]})}).addTo(map),placeLayer=clusterLayer({maxClusterRadius:48,disableClusteringAtZoom:4,showCoverageOnHover:false,iconCreateFunction:c=>L.divIcon({html:'<div style="background:#193b2a;color:#fff;border:2px solid #8bc69b;border-radius:50%;width:34px;height:34px;display:grid;place-items:center;font-size:11px;font-weight:700">'+c.getChildCount()+'</div>',className:"",iconSize:[34,34]})}).addTo(map);
 function updateStats(){const n=foundSet.size; $("found").textContent=n; $("percent").textContent=locations.length?Math.round(n/locations.filter(x=>x.trackable!==false).length*100)+"%":"0%";$("total").textContent=locations.length+places.length}
