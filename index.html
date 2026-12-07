@@ -575,12 +575,12 @@ async function load(){
   const known=new Set((cats.kinds||[]).map(x=>x.key));
   [...new Set(locations.map(x=>x.kind).filter(k=>!known.has(k)))].forEach(k=>{const sample=locations.find(x=>x.kind===k),label=ruText(sample?.type||titleKind(k));catMeta[k]={key:k,name:label,group:sample?.group||"Other",icon:emojiFor(k,sample?.type),colour:"#a8c7e0"}});
   populateRegions();renderTypeOptions();
-  $("loadStatus").textContent="Базовый каталог загружен: "+locations.length+" объектов. Расширенные категории загрузятся при открытии фильтров; дополнительные места — только по запросу.";
+  $("loadStatus").textContent="Базовый каталог загружен: "+locations.length+" объектов. Дополнительные игровые отметки загрузятся при включении слоя; дополнительные места — только по запросу.";
   updateStats();renderLegend();draw();renderProgress();renderNotes();renderUserPins();setFiltersOpen(false);
  }catch(e){$("loadStatus").textContent="Не удалось загрузить основной каталог. Проверь подключение к интернету и обнови страницу.";$("results").textContent="Данные карты временно недоступны."}
 }
-$("legend").addEventListener("click",e=>{const k=e.target.closest("[data-kind]")?.dataset.kind;if(k){activeKinds.has(k)?activeKinds.delete(k):activeKinds.add(k);$("showPins").checked=true;renderLegend();draw()}});
-$("showAllKinds").onclick=()=>{activeKinds.clear();renderLegend();draw()};
+$("legend").addEventListener("click",e=>{const k=e.target.closest("[data-kind]")?.dataset.kind;if(k){activeKinds.has(k)?activeKinds.delete(k):activeKinds.add(k);$("showPins").checked=true;renderLegend();draw();if(!externalLoaded)ensureExternalCatalog().then(()=>{renderLegend();draw()})}});
+$("showAllKinds").onclick=()=>{activeKinds.clear();$("showPins").checked=true;renderLegend();draw();if(!externalLoaded)ensureExternalCatalog().then(()=>{renderLegend();draw()})};
 $("categorySearch").addEventListener("input",renderLegend);
 ["search","region","hideFound"].forEach(id=>$(id).addEventListener(id==="search"?"input":"change",draw));$("showPins").addEventListener("change",()=>{if($("showPins").checked)ensureExternalCatalog();draw()});$("showPlaces").addEventListener("change",()=>{if($("showPlaces").checked)ensurePlacesCatalog();draw()});
 $("reset").onclick=()=>{$("search").value="";activeKinds.clear();$("categorySearch").value="";$("region").value="";$("hideFound").checked=false;renderLegend();draw()};
