@@ -315,7 +315,7 @@ const foundSet=new Set(store.found||[]);
 function semanticKind(k){const v=String(k||"").replace(/^ext_/,"").toLowerCase();return extAlias[v]||v}
 function locationQuality(x){return (x.screenshot?8:0)+(x.description?4:0)+(x.note?2:0)+(x.area||x.district?1:0)+(x.pageUrl||x.mapUrl?1:0)}
 function dedupeLocations(input){
- const cells=new Map(),out=[],cellSize=.25,cell=(x,y)=>Math.floor(x/cellSize)+","+Math.floor(y/cellSize);
+ const cells=new Map(),out=[],cellSize=.05,cell=(x,y)=>Math.floor(x/cellSize)+","+Math.floor(y/cellSize);
  for(const item of input){
   if(!Number.isFinite(+item.x)||!Number.isFinite(+item.y)){out.push(item);continue}
   const cx=Math.floor(+item.x/cellSize),cy=Math.floor(+item.y/cellSize),kind=semanticKind(item.kind),name=String(item.name||"").trim().toLocaleLowerCase("ru");
@@ -325,7 +325,7 @@ function dedupeLocations(input){
     const d=Math.hypot(+old.x-(+item.x),+old.y-(+item.y));
     const sameKind=kind&&kind===semanticKind(old.kind);
     const oldName=String(old.name||"").trim().toLocaleLowerCase("ru");
-    if(d<=.25&&(sameKind||(name&&name===oldName))){found=old;break}
+    if(d<=.05&&sameKind&&(name===oldName||d<=.015)){found=old;break}
    }
   }
   if(found){
@@ -478,7 +478,7 @@ window.addEventListener("orientationchange",()=>setTimeout(()=>map.invalidateSiz
 window.addEventListener("resize",()=>setTimeout(()=>map.invalidateSize({animate:false}),100));
 
 tiles=L.tileLayer(BASE+"/tiles/night/{z}/{z},{y},{x}.webp",{tileSize:256,maxNativeZoom:5,noWrap:true, minZoom:-2,attribution:'<a href="https://github.com/fbritoferreira/gta6" target="_blank">Open GTA 6 Map</a> · CC BY 4.0'}).addTo(map);
-const clusterLayer=opts=>typeof L.markerClusterGroup==="function"?L.markerClusterGroup(opts):L.layerGroup();const pinLayer=clusterLayer({maxClusterRadius:28,disableClusteringAtZoom:3,showCoverageOnHover:false,spiderfyOnMaxZoom:true,iconCreateFunction:c=>L.divIcon({html:'<div style="background:#263b2b;color:#f2f7ef;border:2px solid #b9d59b;border-radius:50%;width:30px;height:30px;display:grid;place-items:center;font-weight:700;font-size:10px;box-shadow:0 2px 6px #0009">' + c.getChildCount() + '</div>',className:"",iconSize:[30,30]})}).addTo(map),placeLayer=clusterLayer({maxClusterRadius:30,disableClusteringAtZoom:3,showCoverageOnHover:false,spiderfyOnMaxZoom:true,iconCreateFunction:c=>L.divIcon({html:'<div style="background:#193b2a;color:#fff;border:2px solid #8bc69b;border-radius:50%;width:28px;height:28px;display:grid;place-items:center;font-size:10px;font-weight:700">' + c.getChildCount() + '</div>',className:"",iconSize:[28,28]})}).addTo(map);
+const clusterLayer=opts=>typeof L.markerClusterGroup==="function"?L.markerClusterGroup(opts):L.layerGroup();const pinLayer=clusterLayer({maxClusterRadius:18,disableClusteringAtZoom:2,showCoverageOnHover:false,spiderfyOnMaxZoom:true,iconCreateFunction:c=>L.divIcon({html:'<div style="background:#263b2b;color:#f2f7ef;border:2px solid #b9d59b;border-radius:50%;width:30px;height:30px;display:grid;place-items:center;font-weight:700;font-size:10px;box-shadow:0 2px 6px #0009">' + c.getChildCount() + '</div>',className:"",iconSize:[30,30]})}).addTo(map),placeLayer=clusterLayer({maxClusterRadius:30,disableClusteringAtZoom:3,showCoverageOnHover:false,spiderfyOnMaxZoom:true,iconCreateFunction:c=>L.divIcon({html:'<div style="background:#193b2a;color:#fff;border:2px solid #8bc69b;border-radius:50%;width:28px;height:28px;display:grid;place-items:center;font-size:10px;font-weight:700">' + c.getChildCount() + '</div>',className:"",iconSize:[28,28]})}).addTo(map);
 function updateStats(){const all=trackedLocations(),n=all.filter(isLocationFound).length;$("found").textContent=n;$("percent").textContent=all.length?Math.round(n/all.length*100)+"%":"0%";$("total").textContent=locations.length+places.length}
 function pointPopup(x,sourceLabel,isFound){
  const detail=ruText(x.description||x.note||"");
@@ -543,7 +543,7 @@ const x=(Number(v.x)+16384)/32,y=(16384-Number(v.y))/32,kind=extAlias[v.category
 let duplicate=false;
 for(let dx=-1;dx<=1&&!duplicate;dx++)for(let dy=-1;dy<=1&&!duplicate;dy++){
 const arr=buckets.get((Math.floor(x)+dx)+","+(Math.floor(y)+dy))||[];
-for(const old of arr){const dist=Math.hypot(old.x-x,old.y-y),sameName=String(old.name||"").toLowerCase().trim()===String(v.name||"").toLowerCase().trim(),sameKind=old.kind===kind;if(dist<.55&&(sameKind||sameName)){duplicate=true;break}}
+for(const old of arr){const dist=Math.hypot(old.x-x,old.y-y),sameName=String(old.name||"").toLowerCase().trim()===String(v.name||"").toLowerCase().trim(),sameKind=old.kind===kind;if(dist<.05&&sameKind&&(sameName||dist<.015)){duplicate=true;break}}
 }
 if(duplicate)continue;
 const o={id:"ext:"+v.key,kind,group:v.group||"Other",x,y,name:v.name||v.categoryName,type:v.categoryName||v.category,description:v.note||"",note:v.note||"",area:v.area||v.near||"",district:v.area||v.near||"",source:v.source||"gta6help",confidence:v.confidence||"",external:true,category:v.category,mapUrl:v.mapUrl||"",pageUrl:v.pageUrl||"",realPlace:v.realPlace||"",realLat:v.realLat||null,realLng:v.realLng||null};
