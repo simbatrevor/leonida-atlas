@@ -591,18 +591,23 @@ const clusterLayer=opts=>typeof L.markerClusterGroup==="function"?L.markerCluste
 const playerLocationLayer=L.layerGroup().addTo(map),nearbyLayer=L.layerGroup().addTo(map);window.nearbyItems=[];window.nearbyMarkers=[];
 function updateStats(){const all=trackedLocations(),n=all.filter(isLocationFound).length;$("found").textContent=n;$("percent").textContent=all.length?Math.round(n/all.length*100)+"%":"0%";$("total").textContent=locations.length+places.length}
 function pointPopup(x,sourceLabel,isFound){
- const detail=ruText(x.description||x.note||"");
+ const rawDetail=ruText(x.description||x.note||"");
+ const isSafe=String(x.kind||"").replace(/^ext_/,"")==="safe";
+ const codeMatch=isSafe?rawDetail.match(/(?:code|код)\\s*[:#-]?\\s*(\\d{3,8})/i):null;
+ const safeCode=codeMatch?codeMatch[1]:"";
+ const detail=safeCode?rawDetail.replace(codeMatch[0],"").replace(/^\\s*[,;:.–-]+|[,;:.–-]+\\s*$/g,"").trim():rawDetail;
+ const safeCodeHtml=safeCode?'<div class="point-meta point-safe-code"><span>Код сейфа</span><b>'+esc(safeCode)+'</b></div>':"";
  const area=areaRu(x.district||x.area||"Район не указан");
  const category=titleKind(x.kind||x.category);
  const photo=x.screenshot?'<img class="point-photo" src="'+esc(BASE+"/"+x.screenshot)+'" alt="Изображение места" loading="lazy" onerror="this.hidden=true">':'<div class="point-no-photo"><span>⌖</span><small>Изображение пока не добавлено</small></div>';
  const sourceUrl=x.pageUrl||x.mapUrl||(x.id&&!String(x.id).startsWith("ext:")&&(x.screenshot||detail)?"https://fbritoferreira.github.io/gta6/l/"+encodeURIComponent(x.id)+"/":"");
  const confidence=x.confidence==="community"?"Положение отмечено сообществом; возможна погрешность.":"Координаты взяты из открытого картографического источника; точность зависит от первоисточника.";
  const real=x.realPlace||x.real_life||"";
- const howto=detail?'<section class="point-howto"><b>Как найти</b><p class="point-detail">'+esc(detail)+'</p></section>':'<section class="point-howto point-howto-empty"><b>Как найти</b><p class="point-detail">Подробная инструкция для этой точки пока отсутствует.</p></section>';
+ const howto=detail?'<section class="point-howto"><b>Как найти</b><p class="point-detail">'+esc(detail)+'</p></section>':(safeCode?"":'<section class="point-howto point-howto-empty"><b>Как найти</b><p class="point-detail">Подробная инструкция для этой точки пока отсутствует.</p></section>');
  const status=isFound===null?'':('<span class="point-status '+(isFound?'is-found':'')+'">'+(isFound?'✓ Найдено':'Не найдено')+'</span>');
  const favorite=x.id?'<button type="button" class="point-favorite" data-favorite-id="'+esc(x.id)+'" aria-pressed="'+String(isFavoriteLocation(x))+'">'+(isFavoriteLocation(x)?"♥ В избранном":"♡ В избранное")+'</button>':'';
  const found=x.id&&isFound!==null?'<button type="button" class="point-found" data-found-id="'+esc(x.id)+'">'+(isFound?"Снять отметку":"Отметить найденным")+'</button>':'';
- return '<article class="point-card"><div class="point-card-top"><span class="point-category">'+esc(category)+'</span>'+status+'</div><b class="point-name">'+esc(displayName(x))+'</b>'+photo+'<div class="point-meta point-area"><span>Район</span><b>'+esc(area)+'</b></div>'+howto+(real?'<div class="point-meta point-real"><span>Реальный прототип</span><b>'+esc(ruText(real))+'</b></div>':'')+'<div class="point-card-footer"><span class="source-tag">'+sourceLabel+'</span><span class="point-confidence">'+confidence+'</span></div>'+(sourceUrl?'<a class="point-source" href="'+esc(sourceUrl)+'" target="_blank" rel="noopener">Подробности об объекте ↗</a>':'')+(favorite||found?'<div class="point-actions">'+favorite+found+'</div>':'')+'</article>';
+ return '<article class="point-card"><div class="point-card-top"><span class="point-category">'+esc(category)+'</span>'+status+'</div><b class="point-name">'+esc(displayName(x))+'</b>'+photo+'<div class="point-meta point-area"><span>Район</span><b>'+esc(area)+'</b></div>'+safeCodeHtml+howto+(real?'<div class="point-meta point-real"><span>Реальный прототип</span><b>'+esc(ruText(real))+'</b></div>':'')+'<div class="point-card-footer"><span class="source-tag">'+sourceLabel+'</span><span class="point-confidence">'+confidence+'</span></div>'+(sourceUrl?'<a class="point-source" href="'+esc(sourceUrl)+'" target="_blank" rel="noopener">Подробности об объекте ↗</a>':'')+(favorite||found?'<div class="point-actions">'+favorite+found+'</div>':'')+'</article>';
 }
 map.on("popupopen",e=>{const root=e.popup.getElement();const foundBtn=root?.querySelector("[data-found-id]");if(foundBtn)foundBtn.addEventListener("click",()=>window.toggleFound?.(foundBtn.dataset.foundId));const favoriteBtn=root?.querySelector("[data-favorite-id]");if(favoriteBtn)favoriteBtn.addEventListener("click",()=>window.toggleFavorite?.(favoriteBtn.dataset.favoriteId))});
 function draw(){
