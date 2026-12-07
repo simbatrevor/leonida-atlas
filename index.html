@@ -568,7 +568,7 @@ m.bindPopup(pointPopup(x,"Источник: каталог именованны�
 if(showPlaces)m.addTo(placeLayer);placeMarkers.push({item:x,marker:m});
 }
 $("visible").textContent=matching.length+matchedPlaces.length;
-const top=matching.slice(0,70);if(q){$("results").classList.remove("hidden");$("results").innerHTML='<div class="search-results-head"><strong>Результаты поиска · '+top.length+'</strong><button type="button" id="closeSearchResults" aria-label="Закрыть">×</button></div>'+(top.length?top.map(x=>'<div class="result"><strong>'+esc(emojiFor(x.kind,x.type))+' '+esc(displayName(x))+'</strong><small>'+esc(titleKind(x.kind))+' · '+esc(areaRu(x.district||x.area||"Леонида"))+'</small><br><button data-go="'+esc(x.id)+'">Показать</button><button data-found="'+esc(x.id)+'">'+(isLocationFound(x)?"Убрать отметку":"Найдено")+'</button></div>').join(""):'Совпадений нет.')}else if(!$("results").querySelector("#closeSearchResults")){$("results").classList.add("hidden")};
+const top=matching.slice(0,70);if(q){$("results").classList.remove("hidden");$("results").innerHTML='<div class="search-results-head"><strong>Результаты поиска · '+top.length+'</strong><button type="button" id="closeSearchResults" aria-label="Закрыть">×</button></div>'+(top.length?top.map(x=>'<div class="result"><strong>'+esc(emojiFor(x.kind,x.type))+' '+esc(displayName(x))+'</strong><small>'+esc(titleKind(x.kind))+' · '+esc(areaRu(x.district||x.area||"Леонида"))+'</small><br><button data-go="'+esc(x.id)+'">Показать</button><button data-found="'+esc(x.id)+'">'+(isLocationFound(x)?"Убрать отметку":"Найдено")+'</button></div>').join(""):'Совпадений нет.')}else{$("results").classList.add("hidden")};
 }
 window.toggleFound=id=>{const item=locations.find(x=>x.id===id||(x.sourceIds||[]).includes(id));const ids=[...new Set([id,item?.id,...(item?.sourceIds||[])].filter(Boolean))];const currentlyFound=ids.some(x=>foundSet.has(x));ids.forEach(x=>currentlyFound?foundSet.delete(x):foundSet.add(x));save();draw();renderProgress()};
 $("results").addEventListener("click",e=>{const go=e.target.dataset.go,done=e.target.dataset.found;if(go){if(!$("showPins").checked){$("showPins").checked=true;ensureExternalCatalog().then(()=>{draw();openResultPoint(go)})}else openResultPoint(go)}if(done)toggleFound(done)});
@@ -672,7 +672,8 @@ body.map-app .dock-search-panel{bottom:calc(76px + env(safe-area-inset-bottom))!
 body.map-app .search-input-wrap input{flex:1;min-width:0;padding:0 13px!important;border:0!important;outline:0!important;box-shadow:none!important;background:transparent!important}
 #clearSearch{display:none;flex:none;width:34px;height:34px;padding:0;border:0;border-radius:50%;background:#e8eee3;color:#52644f;font-size:23px;line-height:1}
 #clearSearch.visible{display:block}
-body.map-app .search-results-panel{bottom:calc(78px + env(safe-area-inset-bottom))!important;max-height:min(46dvh,390px)!important}
+body.map-app #search::-webkit-search-cancel-button{display:none}
+body.map-app .search-results-panel{bottom:calc(140px + env(safe-area-inset-bottom))!important;max-height:min(46dvh,390px)!important}
 .search-results-head{position:sticky;top:-10px;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:-10px -12px 8px;padding:9px 12px;background:rgba(249,252,246,.98);border-bottom:1px solid #e0e8dc;border-radius:15px 15px 0 0;color:#304631}
 .search-results-head button{width:30px;height:30px;padding:0;border:0;border-radius:50%;background:#e8eee3;color:#53664f;font-size:21px}
 .filter-options{display:grid;gap:8px;margin:6px 0 12px;padding:11px;background:rgba(237,243,232,.72);border:1px solid #e0e8dc;border-radius:13px}
