@@ -230,15 +230,16 @@ function dedupeLocations(input){
    }
   }
   if(found){
-   const keepId=found.id,wasFound=foundSet.has(found.id)||foundSet.has(item.id);
-   const winner=locationQuality(item)>locationQuality(found)?item:found;
-   const loser=winner===item?found:item;
-   Object.assign(winner,loser);
-   Object.assign(winner,winner===item?item:found);
-   winner.id=keepId;winner.sourceIds=[...new Set([...(found.sourceIds||[]),...(item.sourceIds||[]),found.id,item.id].filter(Boolean))];
+   const existing=found,keepId=existing.id,existingId=existing.id,wasFound=foundSet.has(existingId)||foundSet.has(item.id);
+   const winner=locationQuality(item)>locationQuality(existing)?item:existing;
+   const loser=winner===item?existing:item;
+   const merged={...loser,...winner};
+   Object.assign(winner,merged);
+   winner.id=keepId;
+   winner.sourceIds=[...new Set([...(existing.sourceIds||[]),...(item.sourceIds||[]),existingId,item.id].filter(Boolean))];
    if(wasFound){foundSet.add(keepId);if(item.id)foundSet.add(item.id)}
-   const at=out.indexOf(found);if(at>=0)out[at]=winner;
-   for(const arr of cells.values()){const j=arr.indexOf(found);if(j>=0)arr[j]=winner}
+   const at=out.indexOf(existing);if(at>=0)out[at]=winner;
+   for(const arr of cells.values()){const j=arr.indexOf(existing);if(j>=0)arr[j]=winner}
   }else{
    out.push(item);const k=cell(+item.x,+item.y);if(!cells.has(k))cells.set(k,[]);cells.get(k).push(item)
   }
