@@ -523,7 +523,7 @@ document.querySelectorAll("[data-tool]").forEach(btn=>btn.addEventListener("clic
 
 }));
 
-let filterTouchStartY=0,filterSwipeStartedAtTop=false;const filterDragHandle=$("filterDragHandle"),filterSheet=$(".side");
+let filterTouchStartY=0,filterSwipeStartedAtTop=false;const filterDragHandle=$("filterDragHandle"),filterSheet=document.querySelector(".side");
 function startFilterSwipe(y){filterTouchStartY=y;filterSwipeStartedAtTop=filterSheet.scrollTop<=2;}
 function endFilterSwipe(y){if(y-filterTouchStartY>58&&filterSwipeStartedAtTop)setFiltersOpen(false);filterTouchStartY=0;filterSwipeStartedAtTop=false;}
 filterSheet.addEventListener("touchstart",e=>{if(e.touches.length===1)startFilterSwipe(e.touches[0].clientY)},{passive:true});
