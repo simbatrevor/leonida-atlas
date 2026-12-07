@@ -309,7 +309,7 @@ const ru={flamingo:"Фламинго с кокаином",card:"Коллекци
 const extAlias={"meteorites":"meteorite","cocaine-flamingos":"flamingo","casual-street":"shop","sportswear":"shop","formal":"shop","souvenir-swimwear":"shop","thrift":"shop","footwear":"shop","luxury-watches":"shop","easter-eggs":"easteregg","cards-jack-of-hearts":"card","cards-nine1nine":"card","cards-delights":"card","cards-hooker":"card","cards-ratface":"card","cards-eduni":"card","cards-amhero":"card","cards-bywrestling":"card","cards-clubfutbol":"card","cards-flamingos":"card","cards-manatees":"card","cards-narcos":"card","cards-penetrators":"card","cards-swingers":"card","cards-wrath":"card","cards-corkers":"card","cards-panic":"card","cards-pounders":"card","shooting-ranges":"range","gyms":"leisure","golf":"leisure","mini-golf":"arcade","jewelry-stores":"shop","illegal-operations":"gang","criminal-compounds":"gang","pawn-shops":"fence","bars-clubs":"food","cafes":"food","fast-food":"food","street-food":"food","convenience-stores":"shop","liquor-stores":"shop","electronics":"shop","gun-stores":"shop","barbers":"shop","tattoos":"shop","gas-stations":"shop","ev-chargers":"shop","mod-shops":"shop","car-washes":"shop","garages":"shop","pay-n-spray":"fence","atms":"towatm","contact-cars":"vehicle","train-stations":"transport","ferry-terminals":"transport","bus-stops":"transport","landmark-real":"building","landmark-named":"building","landmark-unnamed":"building","public-services":"civic","sights":"building","scoop-containers":"package","doubloons":"treasure","ahol-street-art":"streetart","murals":"mural","waink-scans":"waink","reading":"magazine","style-magazines":"magazine","tattoo-magazines":"magazine","book-swaps":"bookswap","playlists":"playlist","kenton-treasures":"kenton","meditations":"meditation","stunt-jumps":"stunt","under-the-bridge":"bridge","knife-flights":"knife","base-jumps":"basejump","drone-races":"drone","races":"race","race-challenges":"race","random-events":"event","basketball":"hoop","pool":"arcade","safes":"safe","banks":"bank","smash-n-grabs":"smash","payday-loans":"payday","weapon-pickups":"weapon","fishing-spots":"fishing","hunting":"hunting","standout-vehicles":"vehicle","safehouses":"safehouse","clothing-stores":"shop","shoe-stores":"shop","car-meets":"vehicle","police-stations":"civic","hospitals":"civic","hotels":"hotel","marinas":"nature","airports":"transport"};
 
 const store=JSON.parse(localStorage.getItem("la_progress_v2")||"{}");
-let locations=[],places=[],cats=[],markers=[],placeMarkers=[],map,tiles,adding=false,myPins=JSON.parse(localStorage.getItem("la_pins")||"[]"),pinSet=new Set(),catMeta={},externalCount=0;
+let locations=[],places=[],cats=[],markers=[],placeMarkers=[],map,tiles,adding=false,myPins=JSON.parse(localStorage.getItem("la_pins")||"[]"),pinSet=new Set(),catMeta={},externalCount=0,externalLoaded=false,externalPromise=null,placesLoaded=false,placesPromise=null;
 let activeKinds=new Set();
 const foundSet=new Set(store.found||[]);
 function semanticKind(k){const v=String(k||"").replace(/^ext_/,"").toLowerCase();return extAlias[v]||v}
@@ -447,7 +447,7 @@ function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&l
 map=L.map("map",{crs:L.CRS.Simple,minZoom:-2,maxZoom:7,zoomSnap:.25,zoomDelta:.5,preferCanvas:true,attributionControl:true});
 map.setView([-512,512],0);
 
-function setFiltersOpen(open){document.body.classList.toggle("filters-open",!!open);$("filtersToggle").setAttribute("aria-expanded",String(!!open));$("filtersToggle").textContent=open?"✕ Закрыть фильтры":"☷ Фильтры";setTimeout(()=>map.invalidateSize({animate:false}),140)}
+function setFiltersOpen(open){document.body.classList.toggle("filters-open",!!open);$("filtersToggle").setAttribute("aria-expanded",String(!!open));$("filtersToggle").textContent=open?"✕ Закрыть фильтры":"☷ Фильтры";if(open)ensureExternalCatalog();setTimeout(()=>map.invalidateSize({animate:false}),140)}
 function setMapFullscreen(on){document.body.classList.toggle("map-app",!!on);if(!on)setFiltersOpen(false);$("fullscreenToggle").textContent=on?"↙ Обычный вид":"⛶ На весь экран";$("fullscreenToggle").setAttribute("aria-pressed",String(!!on));requestAnimationFrame(()=>{map.invalidateSize({animate:false});setTimeout(()=>map.invalidateSize({animate:false}),250)})}
 $("fullscreenToggle").addEventListener("click",()=>setMapFullscreen(!document.body.classList.contains("map-app")));
 $("filtersToggle").addEventListener("click",()=>setFiltersOpen(!document.body.classList.contains("filters-open")));
@@ -526,46 +526,64 @@ function renderUserPins(){if(window.userLayer)map.removeLayer(window.userLayer);
 map.on("click",e=>{if(!adding){map.closePopup();return;}adding=false;const name=prompt("Название личной отметки:");if(name&&name.trim()){myPins.push({name:name.trim(),x:e.latlng.lng,y:e.latlng.lat});localStorage.setItem("la_pins",JSON.stringify(myPins));renderNotes();renderUserPins()}$("addPin").textContent="Добавить точку на карте"});
 $("addPin").onclick=()=>{adding=!adding;$("addPin").textContent=adding?"Нажми на нужное место карты…":"Добавить точку на карте";if(adding){closePanels()}};
 $("closeNotes").onclick=closePanels;$("closeProgress").onclick=closePanels;$("closeAbout").onclick=closePanels;
+function populateRegions(){
+ const existing=new Set([...$("region").options].map(o=>o.value));
+ const values=[...new Set([...locations,...places].map(x=>x.district||x.area).filter(Boolean))];
+ const regions=values.filter(v=>!/(?:\\b(?:St|Street|Ave|Avenue|Dr|Drive|Blvd|Boulevard|Rd|Road|Hwy|Highway|Cswy|Causeway|Cir|Circle|Ln|Lane|Pkwy|Parkway)\\b|\\bRoute\\s*\\d)/i.test(String(v))).sort((a,b)=>ruText(a).localeCompare(ruText(b),"ru"));
+ regions.forEach(x=>{if(!existing.has(x))$("region").add(new Option(areaRu(x),x))});
+}
+async function ensurePlacesCatalog(){
+ if(placesLoaded)return;if(placesPromise)return placesPromise;
+ placesPromise=(async()=>{try{places=await fetch(BASE+"/data/places.json").then(r=>{if(!r.ok)throw Error("places");return r.json()});placesLoaded=true;populateRegions();draw();updateStats()}catch(e){$("loadStatus").textContent="Дополнительные места пока недоступны";placesPromise=null}})();
+ return placesPromise;
+}
+async function ensureExternalCatalog(){
+ if(externalLoaded)return;if(externalPromise)return externalPromise;
+ externalPromise=(async()=>{try{
+  $("loadStatus").textContent="Загружаю расширенный каталог объектов…";
+  const raw=await fetch("https://gta6help.com/map/data/places.json").then(r=>{if(!r.ok)throw Error("external data");return r.json()});
+  const items=raw.items||raw.places||raw.locations||[];
+  const buckets=new Map(),cell=(x,y)=>Math.floor(x)+","+Math.floor(y),put=o=>{const k=cell(o.x,o.y);if(!buckets.has(k))buckets.set(k,[]);buckets.get(k).push(o)};
+  [...locations,...places].forEach(put);externalCount=0;
+  for(const v of items){
+   if(!Number.isFinite(+v.x)||!Number.isFinite(+v.y))continue;
+   const x=(Number(v.x)+16384)/32,y=(16384-Number(v.y))/32,kind=extAlias[v.category]||("ext_"+v.category);
+   let duplicate=false;
+   for(let dx=-1;dx<=1&&!duplicate;dx++)for(let dy=-1;dy<=1&&!duplicate;dy++){
+    const arr=buckets.get((Math.floor(x)+dx)+","+(Math.floor(y)+dy))||[];
+    for(const old of arr){const dist=Math.hypot(old.x-x,old.y-y),sameName=String(old.name||"").toLowerCase().trim()===String(v.name||"").toLowerCase().trim(),sameKind=semanticKind(old.kind)===semanticKind(kind);if(dist<.05&&sameKind&&(sameName||dist<.015)){duplicate=true;break}}
+   }
+   if(duplicate)continue;
+   const o={id:"ext:"+v.key,kind,group:v.group||"Other",x,y,name:v.name||v.categoryName,type:v.categoryName||v.category,description:v.note||"",note:v.note||"",area:v.area||v.near||"",district:v.area||v.near||"",source:v.source||"gta6help",confidence:v.confidence||"",external:true,category:v.category,mapUrl:v.mapUrl||"",pageUrl:v.pageUrl||"",realPlace:v.realPlace||"",realLat:v.realLat||null,realLng:v.realLng||null};
+   locations.push(o);put(o);externalCount++;
+  }
+  const before=locations.length;locations=dedupeLocations(locations);const merged=before-locations.length;
+  const known=new Set((cats.kinds||[]).map(x=>x.key));
+  [...new Set(locations.map(x=>x.kind).filter(k=>!known.has(k)))].forEach(k=>{const sample=locations.find(x=>x.kind===k),label=ruText(sample?.type||titleKind(k));catMeta[k]={key:k,name:label,group:sample?.group||"Other",icon:emojiFor(k,sample?.type),colour:"#a8c7e0"}});
+  populateRegions();externalLoaded=true;$("loadStatus").textContent="Каталог: "+locations.length+" игровых объектов; расширенный источник добавил "+externalCount+" точек. Объединено точных дублей: "+merged+".";
+  updateStats();renderLegend();draw();
+ }catch(e){$("loadStatus").textContent="Основная карта загружена; расширенный каталог временно недоступен.";externalPromise=null}})();
+ return externalPromise;
+}
 async function load(){
-try{
-const [a,b,c,pins]=await Promise.all([fetch(BASE+"/data/locations.json").then(r=>{if(!r.ok)throw Error("locations");return r.json()}),fetch(BASE+"/data/places.json").then(r=>r.json()),fetch(BASE+"/data/categories.json").then(r=>r.json()),fetch(BASE+"/icons/pins/index.json").then(r=>r.json()).catch(()=>[])]);
-locations=a;places=b;cats=c;pinSet=new Set(pins);(cats.kinds||[]).forEach(x=>catMeta[x.key]=x);
-const catList=cats.kinds||[];
-let extStatus="";
-try{
-const raw=await fetch("https://gta6help.com/map/data/places.json").then(r=>{if(!r.ok)throw Error("external data");return r.json()});
-const items=raw.items||raw.places||raw.locations||[];
-const buckets=new Map(),cell=(x,y)=>Math.floor(x)+","+Math.floor(y),put=o=>{const k=cell(o.x,o.y);if(!buckets.has(k))buckets.set(k,[]);buckets.get(k).push(o)};
-[...locations,...places].forEach(put);
-for(const v of items){
-if(!Number.isFinite(+v.x)||!Number.isFinite(+v.y))continue;
-const x=(Number(v.x)+16384)/32,y=(16384-Number(v.y))/32,kind=extAlias[v.category]||("ext_"+v.category);
-let duplicate=false;
-for(let dx=-1;dx<=1&&!duplicate;dx++)for(let dy=-1;dy<=1&&!duplicate;dy++){
-const arr=buckets.get((Math.floor(x)+dx)+","+(Math.floor(y)+dy))||[];
-for(const old of arr){const dist=Math.hypot(old.x-x,old.y-y),sameName=String(old.name||"").toLowerCase().trim()===String(v.name||"").toLowerCase().trim(),sameKind=old.kind===kind;if(dist<.05&&sameKind&&(sameName||dist<.015)){duplicate=true;break}}
-}
-if(duplicate)continue;
-const o={id:"ext:"+v.key,kind,group:v.group||"Other",x,y,name:v.name||v.categoryName,type:v.categoryName||v.category,description:v.note||"",note:v.note||"",area:v.area||v.near||"",district:v.area||v.near||"",source:v.source||"gta6help",confidence:v.confidence||"",external:true,category:v.category,mapUrl:v.mapUrl||"",pageUrl:v.pageUrl||"",realPlace:v.realPlace||"",realLat:v.realLat||null,realLng:v.realLng||null};
-locations.push(o);put(o);externalCount++;
-}
-extStatus="; дополнительно загружено "+externalCount+" точек из GTA6Help";
-}catch(e){extStatus="; дополнительный каталог временно недоступен"}
-const locationsBeforeDedupe=locations.length;
-locations=dedupeLocations(locations);
-const mergedDuplicateCount=locationsBeforeDedupe-locations.length;
-const known=new Set(catList.map(x=>x.key));
-[...new Set(locations.map(x=>x.kind).filter(k=>!known.has(k)))].forEach(k=>{const sample=locations.find(x=>x.kind===k),label=ruText(sample?.type||titleKind(k));catMeta[k]={key:k,name:label,group:sample?.group||"Other",icon:emojiFor(k,sample?.type),colour:"#a8c7e0"}});
-const regionValues=[...new Set([...locations,...places].map(x=>x.district||x.area).filter(Boolean))];const regions=regionValues.filter(v=>!/(?:\b(?:St|Street|Ave|Avenue|Dr|Drive|Blvd|Boulevard|Rd|Road|Hwy|Highway|Cswy|Causeway|Cir|Circle|Ln|Lane|Pkwy|Parkway)\b|\bRoute\s*\d)/i.test(String(v))).sort((a,b)=>ruText(a).localeCompare(ruText(b),"ru"));
-regions.forEach(x=>$("region").add(new Option(areaRu(x),x)));renderTypeOptions();
-$("loadStatus").textContent="Каталог: "+locations.length+" уникальных игровых объектов, "+places.length+" названных мест"+extStatus+". Объединено дублей: "+mergedDuplicateCount+". Значки и группировка включены.";
-updateStats();renderLegend();draw();renderProgress();renderNotes();renderUserPins();setFiltersOpen(false);
-}catch(e){$("loadStatus").textContent="Не удалось загрузить основной каталог. Проверь подключение к интернету и обнови страницу.";$("results").textContent="Данные карты временно недоступны."}
+ try{
+  const [a,c,pins]=await Promise.all([
+   fetch(BASE+"/data/locations.json").then(r=>{if(!r.ok)throw Error("locations");return r.json()}),
+   fetch(BASE+"/data/categories.json").then(r=>{if(!r.ok)throw Error("categories");return r.json()}),
+   fetch(BASE+"/icons/pins/index.json").then(r=>r.json()).catch(()=>[])
+  ]);
+  locations=dedupeLocations(a);cats=c;pinSet=new Set(pins);(cats.kinds||[]).forEach(x=>catMeta[x.key]=x);
+  const known=new Set((cats.kinds||[]).map(x=>x.key));
+  [...new Set(locations.map(x=>x.kind).filter(k=>!known.has(k)))].forEach(k=>{const sample=locations.find(x=>x.kind===k),label=ruText(sample?.type||titleKind(k));catMeta[k]={key:k,name:label,group:sample?.group||"Other",icon:emojiFor(k,sample?.type),colour:"#a8c7e0"}});
+  populateRegions();renderTypeOptions();
+  $("loadStatus").textContent="Базовый каталог загружен: "+locations.length+" объектов. Расширенные категории загрузятся при открытии фильтров; дополнительные места — только по запросу.";
+  updateStats();renderLegend();draw();renderProgress();renderNotes();renderUserPins();setFiltersOpen(false);
+ }catch(e){$("loadStatus").textContent="Не удалось загрузить основной каталог. Проверь подключение к интернету и обнови страницу.";$("results").textContent="Данные карты временно недоступны."}
 }
 $("legend").addEventListener("click",e=>{const k=e.target.closest("[data-kind]")?.dataset.kind;if(k){activeKinds.has(k)?activeKinds.delete(k):activeKinds.add(k);$("showPins").checked=true;renderLegend();draw()}});
 $("showAllKinds").onclick=()=>{activeKinds.clear();renderLegend();draw()};
 $("categorySearch").addEventListener("input",renderLegend);
-["search","region","hideFound","showPins","showPlaces"].forEach(id=>$(id).addEventListener(id==="search"?"input":"change",draw));
+["search","region","hideFound"].forEach(id=>$(id).addEventListener(id==="search"?"input":"change",draw));$("showPins").addEventListener("change",()=>{if($("showPins").checked)ensureExternalCatalog();draw()});$("showPlaces").addEventListener("change",()=>{if($("showPlaces").checked)ensurePlacesCatalog();draw()});
 $("reset").onclick=()=>{$("search").value="";activeKinds.clear();$("categorySearch").value="";$("region").value="";$("hideFound").checked=false;renderLegend();draw()};
 $("night").onclick=()=>{tiles.setUrl(BASE+"/tiles/night/{z}/{z},{y},{x}.webp");$("night").classList.add("active");$("day").classList.remove("active")};
 $("day").onclick=()=>{tiles.setUrl(BASE+"/tiles/day/{z}/{z},{y},{x}.webp");$("day").classList.add("active");$("night").classList.remove("active")};
