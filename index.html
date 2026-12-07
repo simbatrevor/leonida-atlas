@@ -593,9 +593,9 @@ function updateStats(){const all=trackedLocations(),n=all.filter(isLocationFound
 function pointPopup(x,sourceLabel,isFound){
  const rawDetail=ruText(x.description||x.note||"");
  const isSafe=String(x.kind||"").replace(/^ext_/,"")==="safe";
- const codeMatch=isSafe?rawDetail.match(/(?:code|код)\\s*[:#-]?\\s*(\\d{3,8})/i):null;
+ const codeMatch=isSafe?rawDetail.match(/(?:code|код)\s*[:#-]?\s*(\d{3,8})/i):null;
  const safeCode=codeMatch?codeMatch[1]:"";
- const detail=safeCode?rawDetail.replace(codeMatch[0],"").replace(/^\\s*[,;:.–-]+|[,;:.–-]+\\s*$/g,"").trim():rawDetail;
+ const detail=safeCode?rawDetail.replace(codeMatch[0],"").replace(/^\s*[,;:.–-]+|[,;:.–-]+\s*$/g,"").trim():rawDetail;
  const safeCodeHtml=safeCode?'<div class="point-meta point-safe-code"><span>Код сейфа</span><b>'+esc(safeCode)+'</b></div>':"";
  const area=areaRu(x.district||x.area||"Район не указан");
  const category=titleKind(x.kind||x.category);
