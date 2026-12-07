@@ -5,74 +5,148 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#101812">
 <title>LEONIDA ATLAS — GTA VI</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 :root{color-scheme:dark;--bg:#101812;--panel:#1a261e;--panel2:#223128;--line:#35463a;--text:#f1f5ef;--muted:#aab8ac;--accent:#b9d59b;--warn:#e5c27c}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px system-ui,-apple-system,sans-serif}
-header{padding:20px 16px 14px;background:#17231b;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
-h1{font-size:21px;margin:0 0 4px;letter-spacing:.08em}header p{margin:0;color:var(--muted);font-size:12px}
-nav{display:flex;gap:8px;overflow:auto;padding:10px 12px;background:#141e17;position:sticky;top:73px;z-index:4}
-button,select,input,textarea{font:inherit;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px}
-nav button{white-space:nowrap}button.active{background:var(--accent);color:#142016;border-color:var(--accent);font-weight:700}
-main{padding:14px;max-width:900px;margin:auto}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
-.stat,.card,.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px}.stat b{display:block;font-size:20px}.stat span,.muted{color:var(--muted);font-size:12px}
-.controls{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
-input{width:100%;grid-column:1/-1}.cards{display:grid;gap:9px}.card h3{margin:0 0 6px;font-size:15px}.card p{margin:6px 0;color:var(--muted);font-size:13px}
-.tag{display:inline-block;border:1px solid var(--line);border-radius:20px;padding:3px 8px;font-size:11px;color:var(--accent);margin:2px 3px 2px 0}
-.card label{display:flex;gap:8px;align-items:flex-start;margin-top:8px;font-size:13px}.card input{width:auto;margin:2px 0}
-h2{font-size:17px;margin:18px 0 8px}.notice{border-left:3px solid var(--warn);padding:10px 12px;background:#282519;border-radius:8px;color:#e8dfc9;font-size:13px;margin:12px 0}
-.hidden{display:none}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.actions button{font-size:13px}
-textarea{width:100%;min-height:90px}footer{color:var(--muted);font-size:11px;padding:25px 14px;text-align:center}
-@media(min-width:650px){.cards{grid-template-columns:1fr 1fr}.controls{grid-template-columns:2fr 1fr 1fr}.controls input{grid-column:auto}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px system-ui,-apple-system,sans-serif}
+header{padding:13px 15px;background:#17231b;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px}
+h1{font-size:18px;margin:0;letter-spacing:.09em}header p{margin:3px 0 0;color:var(--muted);font-size:11px}
+button,input,select,textarea{font:inherit;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:9px}
+button{cursor:pointer}button.active{background:var(--accent);color:#142016;border-color:var(--accent);font-weight:700}
+nav{display:flex;gap:7px;overflow:auto;padding:8px 10px;background:#141e17;border-bottom:1px solid var(--line)}
+nav button{white-space:nowrap;font-size:12px}
+main{max-width:1400px;margin:auto;padding:10px}
+.toolbar{display:grid;grid-template-columns:minmax(160px,2fr) minmax(120px,1fr) minmax(110px,1fr) auto;gap:7px;margin-bottom:9px}
+.toolbar input{min-width:0}.toolbar select{min-width:0}
+#map{height:min(68vh,720px);min-height:390px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#18231d}
+.mapwrap{position:relative}.mapnote{position:absolute;z-index:500;left:8px;bottom:8px;background:#101812df;padding:6px 9px;border-radius:7px;font-size:10px;color:#d5dfd4;pointer-events:none}
+.stats{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0}.stat{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:7px 10px;font-size:11px;color:var(--muted)}.stat b{color:var(--text);font-size:15px;margin-right:4px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:10px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:9px}
+.panel h2{font-size:14px;margin:0 0 9px}.muted{color:var(--muted);font-size:11px;line-height:1.45}
+#results{max-height:430px;overflow:auto}.result{padding:9px 0;border-bottom:1px solid var(--line)}.result:last-child{border:0}.result strong{display:block;font-size:12px}.result small{color:var(--muted)}.result button{padding:5px 8px;font-size:11px;margin:5px 4px 0 0}
+.pill{display:inline-block;border:1px solid var(--line);border-radius:20px;padding:2px 7px;font-size:10px;color:var(--accent);margin:2px}
+.hidden{display:none!important}.row{display:flex;gap:7px;flex-wrap:wrap;align-items:center}.row>*{flex:1}
+#progressContent{line-height:1.6}.checkrow{display:flex;gap:8px;align-items:center;margin:8px 0;font-size:12px}
+footer{text-align:center;color:var(--muted);font-size:10px;padding:16px}
+.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#1a261e;color:#f1f5ef}.leaflet-popup-content{font:12px system-ui}.leaflet-control-zoom a{background:#1a261e!important;color:#fff!important;border-color:#35463a!important}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.toolbar{grid-template-columns:1fr 1fr}.toolbar input{grid-column:1/-1}#map{height:58vh;min-height:360px}.side{display:grid;grid-template-columns:1fr 1fr;gap:8px}.side .panel{margin:0}}
+@media(max-width:480px){.side{grid-template-columns:1fr}.stats{gap:5px}.stat{padding:6px 8px}}
 </style>
 </head>
 <body>
-<header><h1>LEONIDA ATLAS</h1><p>Русский атлас и трекер прохождения GTA VI</p></header>
+<header><div><h1>LEONIDA ATLAS</h1><p>Интерактивный атлас и трекер GTA VI</p></div><span class="pill">РУССКАЯ ВЕРСИЯ</span></header>
 <nav>
-<button class="active" data-tab="catalog">Каталог</button><button data-tab="progress">Мой прогресс</button><button data-tab="add">Мои отметки</button><button data-tab="data">Данные</button>
+<button class="active" data-tab="maptab">Карта</button><button data-tab="progress">Мой прогресс</button><button data-tab="notes">Мои отметки</button><button data-tab="about">О проекте</button>
 </nav>
 <main>
-<section id="catalog">
-<div class="stats"><div class="stat"><b id="total">0</b><span>в каталоге</span></div><div class="stat"><b id="done">0</b><span>отмечено</span></div><div class="stat"><b id="percent">0%</b><span>прогресс</span></div></div>
-<div class="notice">Это подготовленный каталог категорий и личный трекер. Точные координаты и полный перечень игровых объектов пока не импортированы. Непроверенные места не выдаются за подтверждённые.</div>
-<div class="controls"><input id="search" placeholder="Поиск по названию или описанию…"><select id="category"><option value="">Все категории</option></select><select id="character"><option value="">Все персонажи</option><option>Джейсон</option><option>Люсия</option><option>Общее</option></select></div>
-<div id="items" class="cards"></div>
+<section id="maptab">
+<div class="toolbar">
+<input id="search" placeholder="Поиск: место, предмет, активность…">
+<select id="category"><option value="">Все категории</option></select>
+<select id="region"><option value="">Все районы</option></select>
+<button id="reset">Сбросить</button>
+</div>
+<div class="stats">
+<div class="stat"><b id="total">…</b> объектов загружено</div>
+<div class="stat"><b id="visible">0</b> на экране</div>
+<div class="stat"><b id="found">0</b> найдено</div>
+<div class="stat"><b id="percent">0%</b> прогресс</div>
+</div>
+<div class="layout">
+<div class="mapwrap"><div id="map"></div><div class="mapnote">Положение объектов — данные сообщества, не официальные координаты Rockstar</div></div>
+<aside class="side">
+<div class="panel"><h2>Слои карты</h2>
+<div class="row"><button id="night" class="active">Ночная</button><button id="day">Дневная</button></div>
+<label class="checkrow"><input type="checkbox" id="showPlaces" checked> Названные места</label>
+<label class="checkrow"><input type="checkbox" id="showPins" checked> Игровые объекты</label>
+<label class="checkrow"><input type="checkbox" id="hideFound"> Скрыть найденное</label>
+<p class="muted" id="loadStatus">Загрузка каталога…</p>
+</div>
+<div class="panel"><h2>Результаты поиска</h2><div id="results" class="muted">Начни вводить название или выбери категорию.</div></div>
+</aside>
+</div>
 </section>
-<section id="progress" class="hidden"><h2>Прогресс прохождения</h2><div class="panel"><p id="progressText">Пока ничего не отмечено.</p><div id="progressBreakdown"></div></div></section>
-<section id="add" class="hidden"><h2>Добавить собственную отметку</h2><div class="panel">
-<input id="newTitle" placeholder="Название отметки"><select id="newCategory"></select><select id="newCharacter"><option>Общее</option><option>Джейсон</option><option>Люсия</option></select><textarea id="newDescription" placeholder="Описание, место, условия открытия, источник…"></textarea><div class="actions"><button id="addItem">Добавить отметку</button></div>
-</div></section>
-<section id="data" class="hidden"><h2>Резервная копия</h2><div class="panel"><p class="muted">Экспортируй отметки и прогресс в JSON, чтобы перенести их на другое устройство.</p><div class="actions"><button id="export">Экспорт JSON</button><button id="importBtn">Импорт JSON</button><input id="importFile" type="file" accept="application/json" class="hidden"></div><p class="muted">Данные этого прототипа сохраняются в памяти браузера на текущем устройстве. Для синхронизации между устройствами нужен сервер и база данных.</p></div>
-<h2>Состав атласа</h2><div class="panel" id="categoryList"></div>
-<h2>Статус проекта</h2><div class="panel"><p>Интерфейс: готов.</p><p>Категории и личные отметки: доступны.</p><p>Полная проверенная база GTA VI, координаты и интерактивный игровой слой: требуют отдельного наполнения и проверки.</p><p>Telegram Mini App: будет подключена после публикации сайта по HTTPS.</p></div></section>
-</main><footer>LEONIDA ATLAS • Неофициальный фанатский проект. Не связан с Rockstar Games.</footer>
+<section id="progress" class="hidden">
+<div class="panel"><h2>Мой прогресс</h2><div id="progressContent">Загружаем данные…</div><p class="muted">Отметки сохраняются в браузере этого устройства. Для переноса используй экспорт JSON.</p><div class="row"><button id="export">Экспорт прогресса</button><button id="import">Импорт прогресса</button><input id="importFile" type="file" accept="application/json" class="hidden"></div></div>
+</section>
+<section id="notes" class="hidden">
+<div class="panel"><h2>Личные отметки</h2><p class="muted">Добавляй собственные заметки и точки на карту. Нажми «Добавить точку», затем выбери место на карте.</p><button id="addPin">Добавить точку на карте</button><div id="myNotes"></div></div>
+</section>
+<section id="about" class="hidden">
+<div class="panel"><h2>О LEONIDA ATLAS</h2>
+<p>LEONIDA ATLAS — независимый русскоязычный фанатский проект для исследования мира GTA VI.</p>
+<p>Картографическая основа и открытые данные: Open GTA 6 Map (fbritoferreira), лицензия CC BY 4.0. Данные могут содержать приблизительные и пользовательские позиции.</p>
+<p><a href="https://github.com/fbritoferreira/gta6" target="_blank" rel="noopener" style="color:#b9d59b">Источник картографических данных и лицензия</a></p>
+<p class="muted">Проект не связан с Rockstar Games или Take-Two Interactive. Названия и игровые материалы принадлежат правообладателям.</p>
+</div>
+</section>
+</main>
+<footer>LEONIDA ATLAS • Независимый фанатский проект</footer>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script>
-const categories=[
-"Сюжетные задания","Побочные задания","Случайные события","Коллекционные предметы","Пасхалки и секреты","Оружие","Транспорт","Животные","Ограбления","Испытания","Недвижимость и бизнес","Магазины и сервисы","Активности и развлечения","Достопримечательности","Места и интерьеры","Персонажи и контакты","Достижения и 100%","Прочее"
-];
-let items=JSON.parse(localStorage.getItem("la_items")||"[]");
-const seed=categories.map((c,i)=>({id:"cat"+i,title:c,category:c,character:"Общее",description:"Раздел каталога. Добавляй сюда найденные объекты, точное место, условия открытия и ссылку на подтверждающий источник.",status:false,verified:false,placeholder:true}));
-let all=[...seed,...items];
+const BASE="https://fbritoferreira.github.io/gta6";
 const $=id=>document.getElementById(id);
-function save(){localStorage.setItem("la_items",JSON.stringify(items));render()}
-function render(){
-$("total").textContent=all.length;$("done").textContent=all.filter(x=>x.status).length;
-$("percent").textContent=Math.round(all.filter(x=>x.status).length/Math.max(all.length,1)*100)+"%";
-const q=$("search").value.toLowerCase(),cat=$("category").value,ch=$("character").value;
-$("items").innerHTML=all.filter(x=>(!cat||x.category===cat)&&(!ch||x.character===ch)&&(x.title+" "+x.description).toLowerCase().includes(q)).map(x=>`<article class="card"><h3>${esc(x.title)}</h3><span class="tag">${esc(x.category)}</span><span class="tag">${esc(x.character)}</span>${x.verified?'<span class="tag">Проверено</span>':'<span class="tag">Не подтверждено</span>'}<p>${esc(x.description)}</p><label><input type="checkbox" data-id="${esc(x.id)}" ${x.status?"checked":""}> Отметить как найденное / пройденное</label></article>`).join("")||'<p class="muted">Ничего не найдено.</p>';
-$("progressText").textContent=`Выполнено ${all.filter(x=>x.status).length} из ${all.length} пунктов (${Math.round(all.filter(x=>x.status).length/Math.max(all.length,1)*100)}%).`;
-$("progressBreakdown").innerHTML=["Джейсон","Люсия","Общее"].map(c=>`<p>${c}: ${all.filter(x=>x.character===c&&x.status).length} / ${all.filter(x=>x.character===c).length}</p>`).join("");
-$("categoryList").innerHTML=categories.map(c=>`<span class="tag">${esc(c)}</span>`).join("");
-}
+const ru={"card":"Карточки и ключи","package":"Коллекционные предметы","hidden-package":"Скрытые предметы","weapon":"Оружие","vehicle":"Транспорт","activity":"Активности","mission":"Задания","shop":"Магазины","food":"Еда и напитки","hotel":"Отели","bank":"Банки","safe":"Сейфы","animal":"Животные","plant":"Растения","landmark":"Достопримечательности","place":"Места","race":"Гонки","stunt-jump":"Прыжки","random-event":"Случайные события","service":"Сервисы","collectible":"Коллекционные предметы"};
+const store=JSON.parse(localStorage.getItem("la_progress_v2")||"{}");
+let locations=[],places=[],cats=[],markers=[],placeMarkers=[],map,tiles,adding=false,myPins=JSON.parse(localStorage.getItem("la_pins")||"[]");
+const foundSet=new Set(store.found||[]);
+function save(){localStorage.setItem("la_progress_v2",JSON.stringify({found:[...foundSet]}));updateStats()}
+function titleKind(k){return ru[k]||String(k||"Объекты").replace(/[-_]/g," ")}
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-for(const c of categories){$("category").add(new Option(c,c));$("newCategory").add(new Option(c,c))}
-document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x===b));["catalog","progress","add","data"].forEach(t=>$(t).classList.toggle("hidden",t!==b.dataset.tab))});
-$("search").oninput=render;$("category").onchange=render;$("character").onchange=render;
-$("items").addEventListener("change",e=>{if(e.target.matches("input[type=checkbox]")){let x=all.find(i=>i.id===e.target.dataset.id);if(x){x.status=e.target.checked;if(!x.placeholder){items=all.filter(i=>!i.placeholder)}save()}}});
-$("addItem").onclick=()=>{let title=$("newTitle").value.trim();if(!title)return alert("Введи название.");items.push({id:"u"+Date.now(),title,category:$("newCategory").value,character:$("newCharacter").value,description:$("newDescription").value,status:false,verified:false});$("newTitle").value="";$("newDescription").value="";save();document.querySelector('[data-tab="catalog"]').click()};
-$("export").onclick=()=>{let blob=new Blob([JSON.stringify({version:1,items},null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="leonida-atlas-backup.json";a.click();URL.revokeObjectURL(a.href)};
-$("importBtn").onclick=()=>$("importFile").click();$("importFile").onchange=async e=>{try{let d=JSON.parse(await e.target.files[0].text());if(!Array.isArray(d.items))throw 0;items=d.items;save();alert("Импорт завершён")}catch{alert("Не удалось прочитать файл")}};
+map=L.map("map",{crs:L.CRS.Simple,minZoom:-2,maxZoom:7,zoomSnap:.25,zoomDelta:.5,preferCanvas:true,attributionControl:true});
+map.setView([-512,512],0);
+tiles=L.tileLayer(BASE+"/tiles/night/{z}/{z},{y},{x}.webp",{tileSize:256,maxNativeZoom:5,noWrap:true, minZoom:-2,attribution:'<a href="https://github.com/fbritoferreira/gta6" target="_blank">Open GTA 6 Map</a> · CC BY 4.0'}).addTo(map);
+const pinLayer=L.layerGroup().addTo(map),placeLayer=L.layerGroup().addTo(map);
+function updateStats(){const n=foundSet.size; $("found").textContent=n; $("percent").textContent=locations.length?Math.round(n/locations.filter(x=>x.trackable!==false).length*100)+"%":"0%";$("total").textContent=locations.length+places.length}
+function draw(){
+pinLayer.clearLayers();placeLayer.clearLayers();markers=[];placeMarkers=[];
+const cat=$("category").value,reg=$("region").value,q=$("search").value.trim().toLowerCase(),hide=$("hideFound").checked;
+const showPins=$("showPins").checked,showPlaces=$("showPlaces").checked;
+const matching=locations.filter(x=>(!cat||x.kind===cat)&&(!reg||x.district===reg||x.area===reg)&&(!hide||!foundSet.has(x.id))&&(!q||[x.name,x.type,x.kind,x.district,x.area,x.description].join(" ").toLowerCase().includes(q)));
+for(const x of matching){if(!Number.isFinite(+x.x)||!Number.isFinite(+x.y))continue;
+const m=L.circleMarker([-Number(x.y),Number(x.x)],{radius:5,weight:1,color:foundSet.has(x.id)?"#8eaa7a":"#f2d28b",fillColor:foundSet.has(x.id)?"#8eaa7a":"#e7b95e",fillOpacity:.9});
+m.bindPopup('<b>'+esc(x.name||x.type||"Объект")+'</b><br><span>'+esc(titleKind(x.kind))+'</span><br><small>'+esc(x.district||x.area||"Леонида")+'</small><br><button onclick="toggleFound(\''+esc(x.id)+'\')">'+(foundSet.has(x.id)?"Снять отметку":"Отметить найденным")+'</button>');
+if(showPins)m.addTo(pinLayer);markers.push({item:x,marker:m});
+}
+const matchedPlaces=places.filter(x=>(!reg||x.district===reg||x.area===reg)&&(!q||[x.name,x.area,x.district,x.real_life].join(" ").toLowerCase().includes(q)));
+for(const x of matchedPlaces){if(!Number.isFinite(+x.x)||!Number.isFinite(+x.y))continue;
+const m=L.circleMarker([-Number(x.y),Number(x.x)],{radius:7,weight:2,color:"#b9d59b",fillColor:"#78a66a",fillOpacity:.75});
+m.bindPopup('<b>'+esc(x.name)+'</b><br><small>'+esc(x.area||x.district||"Место")+'</small>');if(showPlaces)m.addTo(placeLayer);placeMarkers.push({item:x,marker:m});
+}
+$("visible").textContent=matching.length+matchedPlaces.length;
+const top=matching.slice(0,70);$("results").innerHTML=top.length?top.map(x=>'<div class="result"><strong>'+esc(x.name||x.type||"Объект")+'</strong><small>'+esc(titleKind(x.kind))+' · '+esc(x.district||x.area||"Леонида")+'</small><br><button data-go="'+esc(x.id)+'">Показать</button><button data-found="'+esc(x.id)+'">'+(foundSet.has(x.id)?"Убрать отметку":"Найдено")+'</button></div>').join(""):'Совпадений нет.';
+}
+window.toggleFound=id=>{foundSet.has(id)?foundSet.delete(id):foundSet.add(id);save();draw();renderProgress()};
+$("results").addEventListener("click",e=>{const go=e.target.dataset.go,done=e.target.dataset.found;if(go){const o=locations.find(x=>x.id===go);if(o)map.setView([-o.y,o.x],Math.max(map.getZoom(),3));const m=markers.find(z=>z.item.id===go);if(m)m.marker.openPopup()}if(done)toggleFound(done)});
+function renderProgress(){$("progressContent").innerHTML='<p><b>'+foundSet.size+'</b> найдено из '+locations.filter(x=>x.trackable!==false).length+' объектов, доступных для отслеживания.</p><p>Персонажи: общий каталог. Персональные задания Джейсона и Люсии можно будет вести отдельными фильтрами по мере добавления подтверждённых сюжетных данных.</p>'}
+function renderNotes(){$("myNotes").innerHTML=myPins.map((p,i)=>'<div class="result"><strong>'+esc(p.name)+'</strong><small>Пользовательская точка</small><br><button data-my="'+i+'">Показать</button><button data-del="'+i+'">Удалить</button></div>').join("")||'<p class="muted">Пока нет личных отметок.</p>'}
+$("myNotes").addEventListener("click",e=>{const i=e.target.dataset.my,d=e.target.dataset.del;if(i!==undefined){const p=myPins[+i];map.setView([p.y,p.x],4)}if(d!==undefined){myPins.splice(+d,1);localStorage.setItem("la_pins",JSON.stringify(myPins));renderNotes();renderUserPins()}});
+function renderUserPins(){if(window.userLayer)map.removeLayer(window.userLayer);window.userLayer=L.layerGroup().addTo(map);myPins.forEach(p=>L.marker([p.y,p.x]).bindPopup("<b>"+esc(p.name)+"</b><br>Моя отметка").addTo(window.userLayer))}
+map.on("click",e=>{if(!adding)return;adding=false;const name=prompt("Название личной отметки:");if(name&&name.trim()){myPins.push({name:name.trim(),x:e.latlng.lng,y:e.latlng.lat});localStorage.setItem("la_pins",JSON.stringify(myPins));renderNotes();renderUserPins()}$("addPin").textContent="Добавить точку на карте"});
+$("addPin").onclick=()=>{adding=!adding;$("addPin").textContent=adding?"Нажми на нужное место карты…":"Добавить точку на карте"};
+async function load(){
+try{
+const [a,b,c]=await Promise.all([fetch(BASE+"/data/locations.json").then(r=>{if(!r.ok)throw Error("locations");return r.json()}),fetch(BASE+"/data/places.json").then(r=>r.json()),fetch(BASE+"/data/categories.json").then(r=>r.json())]);
+locations=a;places=b;cats=c;
+const catList=Array.isArray(cats)?cats:Object.values(cats);
+catList.forEach(x=>{const key=x.kind||x.id||x.key;if(key)$("category").add(new Option(titleKind(x.name||key),key))});
+const regions=[...new Set([...locations,...places].flatMap(x=>[x.district,x.area]).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+regions.forEach(x=>$("region").add(new Option(x,x)));
+$("loadStatus").textContent="Каталог загружен. "+locations.length+" объектов и "+places.length+" названных мест.";
+updateStats();draw();renderProgress();renderNotes();renderUserPins();
+}catch(e){$("loadStatus").textContent="Не удалось загрузить внешний каталог. Проверь подключение к интернету и обнови страницу.";$("results").textContent="Данные карты временно недоступны."}
+}
+["search","category","region","hideFound","showPins","showPlaces"].forEach(id=>$(id).addEventListener(id==="search"?"input":"change",draw));
+$("reset").onclick=()=>{$("search").value="";$("category").value="";$("region").value="";$("hideFound").checked=false;draw()};
+$("night").onclick=()=>{tiles.setUrl(BASE+"/tiles/night/{z}/{z},{y},{x}.webp");$("night").classList.add("active");$("day").classList.remove("active")};
+$("day").onclick=()=>{tiles.setUrl(BASE+"/tiles/day/{z}/{z},{y},{x}.webp");$("day").classList.add("active");$("night").classList.remove("active")};
+$("export").onclick=()=>{const blob=new Blob([JSON.stringify({version:2,found:[...foundSet],pins:myPins},null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="leonida-atlas-backup.json";a.click();URL.revokeObjectURL(a.href)};
+$("import").onclick=()=>$("importFile").click();
+$("importFile").onchange=async e=>{try{const d=JSON.parse(await e.target.files[0].text());if(!Array.isArray(d.found)||!Array.isArray(d.pins))throw Error();foundSet.clear();d.found.forEach(x=>foundSet.add(x));myPins=d.pins;localStorage.setItem("la_pins",JSON.stringify(myPins));save();draw();renderNotes();renderUserPins();alert("Резервная копия импортирована")}catch{alert("Файл резервной копии не распознан")}};
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x===b));["maptab","progress","notes","about"].forEach(t=>$(t).classList.toggle("hidden",t!==b.dataset.tab));if(b.dataset.tab==="maptab")setTimeout(()=>map.invalidateSize(),100);if(b.dataset.tab==="progress")renderProgress()});
 if(window.Telegram?.WebApp){Telegram.WebApp.ready();Telegram.WebApp.expand();Telegram.WebApp.setHeaderColor("#17231b");Telegram.WebApp.setBackgroundColor("#101812")}
-render();
+load();
 </script>
 </body></html>
