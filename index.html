@@ -704,7 +704,7 @@ async function ensureExternalCatalog(){
    const o={id:"ext:"+v.key,kind,group:v.group||"Other",x,y,name:v.name||v.categoryName,type:v.categoryName||v.category,description:v.note||"",note:v.note||"",area:v.area||v.near||"",district:v.area||v.near||"",source:v.source||"gta6help",confidence:v.confidence||"",external:true,category:v.category,mapUrl:v.mapUrl||"",pageUrl:v.pageUrl||"",realPlace:v.realPlace||"",realLat:v.realLat||null,realLng:v.realLng||null};
    locations.push(o);put(o);externalCount++;
   }
-  const before=locations.length;locations=dedupeLocations(locations);applyDistricts(locations,districtData);const merged=before-locations.length;
+  const before=locations.length;locations=dedupeLocations(locations);applyDistricts(locations,districtData);populateRegions();const merged=before-locations.length;
   const known=new Set((cats.kinds||[]).map(x=>x.key));
   [...new Set(locations.map(x=>x.kind).filter(k=>!known.has(k)))].forEach(k=>{const sample=locations.find(x=>x.kind===k),label=ruText(sample?.type||titleKind(k));catMeta[k]={key:k,name:label,group:sample?.group||"Other",icon:emojiFor(k,sample?.type),colour:"#a8c7e0"}});
   populateRegions();externalLoaded=true;$("loadStatus").textContent="Каталог: "+locations.length+" игровых объектов; расширенный источник добавил "+externalCount+" точек. Объединено точных дублей: "+merged+".";
