@@ -294,6 +294,19 @@ body.map-app .search-results-panel .result small{color:#6e7d69}
 body.map-app .search-results-panel .result button{padding:6px 9px;background:#e8f0e3;border:1px solid #d2dfca;color:#3b563a}
 body.map-app.filters-open .search-results-panel{display:none!important}
 
+/* Нижняя панель: поиск по кнопке, как в референсе */
+body.map-app .tool-dock{bottom:calc(10px + env(safe-area-inset-bottom))!important;gap:5px!important;padding:7px!important;background:rgba(245,248,241,.96)!important;border-color:#d6dfd0!important;box-shadow:0 8px 26px #18231830!important}
+body.map-app .tool-dock button{min-width:48px!important;height:48px!important;color:#344b35!important}
+body.map-app .tool-dock button span{font-size:20px!important;color:#344b35!important}
+body.map-app .tool-dock button small{color:#687765!important;font-size:9px!important}
+body.map-app .dock-search-panel{position:fixed;z-index:2290;left:12px;right:12px;bottom:calc(72px + env(safe-area-inset-bottom));padding:8px;background:rgba(245,248,241,.97);border:1px solid #d6dfd0;border-radius:15px;box-shadow:0 8px 26px #18231830;backdrop-filter:blur(16px)}
+body.map-app .dock-search-panel.hidden{display:none!important}
+body.map-app .dock-search-panel input{width:100%;height:44px;background:#fff!important;color:#26352b!important;border-color:#d7e0d3!important}
+body.map-app .search-results-panel{bottom:calc(126px + env(safe-area-inset-bottom))!important}
+body.map-app .leaflet-control-attribution{display:none!important}
+.district-name-label{background:transparent!important;border:0!important;white-space:nowrap;pointer-events:none}
+.district-name-label span{display:inline-block;padding:3px 6px;border-radius:5px;color:#f6f7ed;font-size:11px;font-weight:800;letter-spacing:.11em;text-shadow:-1px -1px 2px #17231b,1px -1px 2px #17231b,-1px 1px 2px #17231b,1px 1px 2px #17231b,0 2px 5px #000;opacity:.9}
+@media(max-width:390px){body.map-app .tool-dock{gap:2px!important;padding:5px!important}body.map-app .tool-dock button{min-width:43px!important}}
 </style>
 </head>
 <body class="map-app">
@@ -311,7 +324,7 @@ body.map-app.filters-open .search-results-panel{display:none!important}
 <div class="layout">
 <div class="mapwrap"><div id="map"></div><div id="results" class="search-results-panel hidden"></div><div class="mapnote">Положение объектов — данные сообщества, не официальные координаты Rockstar</div><div class="map-actions"><button id="fullscreenToggle" aria-label="Переключить режим карты">↙ Обычный вид</button></div><div class="map-brand">LEONIDA ATLAS <span>GTA VI</span></div>
 <div class="quick-menu hidden" id="quickMenu"><button data-menu="progress">Мой прогресс</button><button data-menu="notes">Мои отметки</button><button data-menu="add">Добавить метку</button><button data-menu="layers">Сменить слой</button><button data-menu="toggle-pins">Игровые отметки: выключены</button><button data-menu="toggle-places">Дополнительные места: выключены</button><button data-menu="toggle-hide-found">Скрывать найденное: выключено</button><button data-menu="about">О проекте</button></div>
-<div class="tool-dock" role="toolbar" aria-label="Поиск и инструменты карты"><div class="dock-search"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Поиск по карте…" autocomplete="off"></div><button type="button" data-tool="filters" aria-expanded="false"><span>☷</span><small>Фильтры</small></button><button type="button" data-tool="random"><span>🎲</span><small>Случайная</small></button><button type="button" data-tool="more" aria-expanded="false"><span>•••</span><small>Ещё</small></button></div></div>
+<div class="dock-search-panel hidden" id="dockSearchPanel"><input id="search" type="search" placeholder="Поиск по карте…" autocomplete="off" aria-label="Поиск по карте"></div><div class="tool-dock" role="toolbar" aria-label="Поиск и инструменты карты"><button type="button" data-tool="search" aria-expanded="false" aria-label="Поиск"><span>⌕</span><small>Поиск</small></button><button type="button" data-tool="filters" aria-expanded="false"><span>☷</span><small>Фильтры</small></button><button type="button" data-tool="random"><span>🎲</span><small>Случайная</small></button><button type="button" data-tool="more" aria-expanded="false"><span>•••</span><small>Ещё</small></button></div></div>
 <aside class="side"><div class="side-head"><div class="sheet-grabber" id="filterDragHandle" aria-label="Потяните вниз, чтобы закрыть"></div><div class="filter-head-row"><div><strong>Фильтры карты</strong><small>Выберите категории и типы объектов</small></div><button id="closeFilters" type="button" aria-label="Закрыть фильтры">✕</button></div></div>
 <div class="panel filter-panel">
 <div class="filter-panel-head"><div><h2>Категории и объекты</h2><p class="muted">Можно выбрать несколько категорий и типов</p></div><button id="showAllKinds" type="button" class="show-all-kinds active">Все</button></div>
@@ -453,7 +466,7 @@ function groupKeyFor(x){
  if(raw.includes("leisure")||raw.includes("sport"))return "leisure";
  return "other";
 }
-const collapsedFilterGroups=new Set();
+const collapsedFilterGroups=new Set(["activities","crime","weapons","transport","services","leisure","locations","other"]);
 const filterGroups=[
  {key:"collectibles",label:"Коллекционные предметы",icon:"🎁"},
  {key:"activities",label:"Занятия и испытания",icon:"🏁"},
@@ -491,8 +504,10 @@ function renderLegend(){
  $("showAllKinds").textContent=showingAll?"Скрыть все":"Показать все";
 }
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-map=L.map("map",{crs:L.CRS.Simple,minZoom:-2,maxZoom:7,zoomSnap:.25,zoomDelta:.5,preferCanvas:true,attributionControl:true});
+map=L.map("map",{crs:L.CRS.Simple,minZoom:-2,maxZoom:7,zoomSnap:.25,zoomDelta:.5,preferCanvas:true,attributionControl:false});
 map.setView([-512,512],0);
+const districtLabelLayer=L.layerGroup().addTo(map);
+function renderDistrictLabels(){districtLabelLayer.clearLayers();const groups=new Map();for(const x of locations){const raw=String(x.district||x.area||"").split(",")[0].trim();if(!raw||!Number.isFinite(+x.x)||!Number.isFinite(+x.y))continue;if(!groups.has(raw))groups.set(raw,{count:0,x:0,y:0});const g=groups.get(raw);g.count++;g.x+=Number(x.x);g.y+=Number(x.y)}const major=[...groups.entries()].filter(([,g])=>g.count>=12).sort((a,b)=>b[1].count-a[1].count).slice(0,12);for(const [name,g] of major){const label=areaRu(name).toLocaleUpperCase("ru");L.marker([-g.y/g.count,g.x/g.count],{interactive:false,keyboard:false,zIndexOffset:-1000,icon:L.divIcon({className:"district-name-label",html:"<span>"+esc(label)+"</span>",iconSize:null})}).addTo(districtLabelLayer)}}
 
 function setFiltersOpen(open){document.body.classList.toggle("filters-open",!!open);const dock=document.querySelector('[data-tool="filters"]');if(dock){dock.setAttribute("aria-expanded",String(!!open));dock.classList.toggle("active",!!open)}setTimeout(()=>map.invalidateSize({animate:false}),140)}
 function setMapFullscreen(on){document.body.classList.toggle("map-app",!!on);if(!on)setFiltersOpen(false);$("fullscreenToggle").textContent=on?"↙ Обычный вид":"⛶ На весь экран";$("fullscreenToggle").setAttribute("aria-pressed",String(!!on));requestAnimationFrame(()=>{map.invalidateSize({animate:false});setTimeout(()=>map.invalidateSize({animate:false}),250)})}
@@ -501,7 +516,7 @@ $("fullscreenToggle").addEventListener("click",()=>setMapFullscreen(!document.bo
 $("closeFilters").addEventListener("click",()=>setFiltersOpen(false));
 document.querySelectorAll("[data-tool]").forEach(btn=>btn.addEventListener("click",()=>{
  const action=btn.dataset.tool;
- if(action==="search"){$("search").focus();$("search").scrollIntoView({block:"nearest",behavior:"smooth"});}
+ if(action==="search"){const panel=$("dockSearchPanel"),opening=panel.classList.contains("hidden");panel.classList.toggle("hidden",!opening);btn.setAttribute("aria-expanded",String(opening));if(opening){setTimeout(()=>$("search").focus(),60)}else{$("search").value="";draw()}}
  if(action==="filters")setFiltersOpen(!document.body.classList.contains("filters-open"));
  if(action==="random"){
   $("showPins").checked=true;draw();
@@ -607,7 +622,7 @@ async function ensureExternalCatalog(){
   const before=locations.length;locations=dedupeLocations(locations);const merged=before-locations.length;
   const known=new Set((cats.kinds||[]).map(x=>x.key));
   [...new Set(locations.map(x=>x.kind).filter(k=>!known.has(k)))].forEach(k=>{const sample=locations.find(x=>x.kind===k),label=ruText(sample?.type||titleKind(k));catMeta[k]={key:k,name:label,group:sample?.group||"Other",icon:emojiFor(k,sample?.type),colour:"#a8c7e0"}});
-  populateRegions();externalLoaded=true;$("loadStatus").textContent="Каталог: "+locations.length+" игровых объектов; расширенный источник добавил "+externalCount+" точек. Объединено точных дублей: "+merged+".";
+  populateRegions();externalLoaded=true;renderDistrictLabels();$("loadStatus").textContent="Каталог: "+locations.length+" игровых объектов; расширенный источник добавил "+externalCount+" точек. Объединено точных дублей: "+merged+".";
   updateStats();renderLegend();draw();
  }catch(e){$("loadStatus").textContent="Основная карта загружена; расширенный каталог временно недоступен.";externalPromise=null}})();
  return externalPromise;
@@ -624,11 +639,11 @@ async function load(){
   [...new Set(locations.map(x=>x.kind).filter(k=>!known.has(k)))].forEach(k=>{const sample=locations.find(x=>x.kind===k),label=ruText(sample?.type||titleKind(k));catMeta[k]={key:k,name:label,group:sample?.group||"Other",icon:emojiFor(k,sample?.type),colour:"#a8c7e0"}});
   populateRegions();renderTypeOptions();
   $("loadStatus").textContent="Базовый каталог загружен: "+locations.length+" объектов. Дополнительные игровые отметки загрузятся при включении слоя; дополнительные места — только по запросу.";
-  updateStats();renderLegend();draw();renderProgress();renderNotes();renderUserPins();setFiltersOpen(false);
+  updateStats();renderLegend();renderDistrictLabels();draw();renderProgress();renderNotes();renderUserPins();setFiltersOpen(false);
  }catch(e){$("loadStatus").textContent="Не удалось загрузить основной каталог. Проверь подключение к интернету и обнови страницу.";$("results").textContent="Данные карты временно недоступны."}
 }
 $("legend").addEventListener("click",e=>{const k=e.target.closest("[data-kind]")?.dataset.kind;if(k){activeKinds.has(k)?activeKinds.delete(k):activeKinds.add(k);$("showPins").checked=true;renderLegend();draw();if(!externalLoaded)ensureExternalCatalog().then(()=>{renderLegend();draw()})}});
-$("showAllKinds").onclick=()=>{const showingAll=!activeKinds.size&&$("showPins").checked;if(showingAll){$("showPins").checked=false;activeKinds.clear()}else{activeKinds.clear();$("showPins").checked=true;if(!externalLoaded)ensureExternalCatalog().then(()=>{renderLegend();draw()})}renderLegend();draw()};
+$("showAllKinds").onclick=()=>{const showingAll=$("showPins").checked&&!activeKinds.size;if(showingAll){$("showPins").checked=false;$("showPlaces").checked=false;activeKinds.clear()}else{activeKinds.clear();$("showPins").checked=true;$("showPlaces").checked=false;if(!externalLoaded)ensureExternalCatalog().then(()=>{renderLegend();draw()})}renderLegend();draw()};
 $("categorySearch").addEventListener("input",renderLegend);
 ["search","region","hideFound"].forEach(id=>$(id).addEventListener(id==="search"?"input":"change",draw));$("showPins").addEventListener("change",()=>{if($("showPins").checked)ensureExternalCatalog();draw()});$("showPlaces").addEventListener("change",()=>{if($("showPlaces").checked)ensurePlacesCatalog();draw()});
 $("reset").onclick=()=>{$("search").value="";activeKinds.clear();$("categorySearch").value="";$("region").value="";$("hideFound").checked=false;renderLegend();draw()};
