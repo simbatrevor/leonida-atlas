@@ -192,7 +192,7 @@ body.map-app #notes.notes-overlay{display:block!important;position:fixed;z-index
 </div></div>
 <aside class="side"><div class="side-head"><strong>Фильтры и настройки карты</strong><button id="closeFilters" type="button" aria-label="Закрыть фильтры">✕ Закрыть</button></div>
 <div class="panel filter-panel">
-<div class="filter-panel-head"><div><h2>Каталог находок</h2><p class="muted">Выбери один тип — остальные игровые метки скроются</p></div><button id="showAllKinds" type="button" class="show-all-kinds active">Все</button></div>
+<div class="filter-panel-head"><div><h2>Каталог находок</h2><p class="muted">Можно выбрать несколько типов одновременно</p></div><button id="showAllKinds" type="button" class="show-all-kinds active">Все</button></div>
 <input id="categorySearch" class="category-search" type="search" placeholder="Поиск категории…">
 <div id="activeFilterLabel" class="active-filter-label">Показаны все игровые объекты</div>
 <div id="legend" class="filter-catalog"><p class="muted">Загрузка каталога…</p></div>
@@ -231,7 +231,7 @@ const extAlias={"meteorites":"meteorite","cocaine-flamingos":"flamingo","casual-
 
 const store=JSON.parse(localStorage.getItem("la_progress_v2")||"{}");
 let locations=[],places=[],cats=[],markers=[],placeMarkers=[],map,tiles,adding=false,myPins=JSON.parse(localStorage.getItem("la_pins")||"[]"),pinSet=new Set(),catMeta={},externalCount=0;
-let activeKind="";
+let activeKinds=new Set();
 const foundSet=new Set(store.found||[]);
 function semanticKind(k){const v=String(k||"").replace(/^ext_/,"").toLowerCase();return extAlias[v]||v}
 function locationQuality(x){return (x.screenshot?8:0)+(x.description?4:0)+(x.note?2:0)+(x.area||x.district?1:0)+(x.pageUrl||x.mapUrl?1:0)}
@@ -344,14 +344,15 @@ function renderLegend(){
  const groupsHtml=filterGroups.map(g=>{
   const items=[...byKind.values()].filter(x=>x.group===g.key&&(!query||(x.label+" "+x.key).toLocaleLowerCase("ru").includes(query))).sort((a,b)=>a.label.localeCompare(b.label,"ru"));
   if(!items.length)return "";
-  return '<section class="filter-group"><h3>'+g.icon+' '+g.label+' <span>'+items.reduce((n,x)=>n+x.count,0)+'</span></h3><div class="filter-kind-grid">'+items.map(x=>'<button type="button" class="filter-kind'+(activeKind===x.key?' selected':'')+'" data-kind="'+esc(x.key)+'" aria-pressed="'+(activeKind===x.key?'true':'false')+'"><span>'+esc(emojiFor(x.key,x.label))+'</span><b>'+esc(x.label)+'</b><small>'+x.count+'</small></button>').join("")+'</div></section>';
+  return '<section class="filter-group"><h3>'+g.icon+' '+g.label+' <span>'+items.reduce((n,x)=>n+x.count,0)+'</span></h3><div class="filter-kind-grid">'+items.map(x=>'<button type="button" class="filter-kind'+(activeKinds.has(x.key)?' selected':'')+'" data-kind="'+esc(x.key)+'" aria-pressed="'+(activeKinds.has(x.key)?'true':'false')+'"><span>'+esc(emojiFor(x.key,x.label))+'</span><b>'+esc(x.label)+'</b><small>'+x.count+'</small></button>').join("")+'</div></section>';
  }).join("");
  const unmatched=[...byKind.values()].filter(x=>!filterGroups.some(g=>g.key===x.group)&&(!query||(x.label+" "+x.key).toLocaleLowerCase("ru").includes(query)));
- const extra=unmatched.length?'<section class="filter-group"><h3>🧭 Другие типы <span>'+unmatched.reduce((n,x)=>n+x.count,0)+'</span></h3><div class="filter-kind-grid">'+unmatched.map(x=>'<button type="button" class="filter-kind'+(activeKind===x.key?' selected':'')+'" data-kind="'+esc(x.key)+'" aria-pressed="'+(activeKind===x.key?'true':'false')+'"><span>'+esc(emojiFor(x.key,x.label))+'</span><b>'+esc(x.label)+'</b><small>'+x.count+'</small></button>').join("")+'</div></section>':'';
+ const extra=unmatched.length?'<section class="filter-group"><h3>🧭 Другие типы <span>'+unmatched.reduce((n,x)=>n+x.count,0)+'</span></h3><div class="filter-kind-grid">'+unmatched.map(x=>'<button type="button" class="filter-kind'+(activeKinds.has(x.key)?' selected':'')+'" data-kind="'+esc(x.key)+'" aria-pressed="'+(activeKinds.has(x.key)?'true':'false')+'"><span>'+esc(emojiFor(x.key,x.label))+'</span><b>'+esc(x.label)+'</b><small>'+x.count+'</small></button>').join("")+'</div></section>':'';
  $("legend").innerHTML=groupsHtml+extra||'<p class="muted">Категории не найдены.</p>';
- const active=activeKind;
- $("activeFilterLabel").textContent=active?"Активно: "+titleKind(active):"Показаны все игровые объекты";
- $("showAllKinds").classList.toggle("active",!active);
+ const active=[...activeKinds];
+ $("activeFilterLabel").textContent=active.length?"Выбрано типов: "+active.length+" · "+active.slice(0,3).map(titleKind).join(", ")+(active.length>3?" и ещё "+(active.length-3):""):"Показаны все игровые объекты";
+ $("showAllKinds").classList.toggle("active",!active.length);
+ $("showAllKinds").textContent=active.length?"Сбросить выбор":"Все";
 }
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 map=L.map("map",{crs:L.CRS.Simple,minZoom:-2,maxZoom:7,zoomSnap:.25,zoomDelta:.5,preferCanvas:true,attributionControl:true});
@@ -398,9 +399,9 @@ function pointPopup(x,sourceLabel,isFound){
 map.on("popupopen",e=>{const btn=e.popup.getElement()?.querySelector("[data-found-id]");if(btn)btn.addEventListener("click",()=>window.toggleFound?.(btn.dataset.foundId))});
 function draw(){
 pinLayer.clearLayers();placeLayer.clearLayers();markers=[];placeMarkers=[];
-const type=activeKind,reg=$("region").value,q=$("search").value.trim().toLowerCase(),hide=$("hideFound").checked;
+const reg=$("region").value,q=$("search").value.trim().toLowerCase(),hide=$("hideFound").checked;
 const showPins=$("showPins").checked,showPlaces=$("showPlaces").checked;
-const matching=locations.filter(x=>(!type||x.kind===type)&&(!reg||x.district===reg||x.area===reg)&&(!hide||!foundSet.has(x.id))&&(!q||[x.name,x.type,displayName(x),titleKind(x.kind),areaRu(x.district),areaRu(x.area),ruText(x.description),ruText(x.note)].join(" ").toLowerCase().includes(q)));
+const matching=locations.filter(x=>(!activeKinds.size||activeKinds.has(String(x.kind)))&&(!reg||x.district===reg||x.area===reg)&&(!hide||!foundSet.has(x.id))&&(!q||[x.name,x.type,displayName(x),titleKind(x.kind),areaRu(x.district),areaRu(x.area),ruText(x.description),ruText(x.note)].join(" ").toLowerCase().includes(q)));
 for(const x of matching){if(!Number.isFinite(+x.x)||!Number.isFinite(+x.y))continue;
 const detail=ruText(x.description||x.note||"");
 const sourceLabel=x.source==="gtadb"?"Источник: GTADB · лицензия CC BY 4.0":x.source==="gtavimap"?"Источник: GTAVIMap":x.source==="gta6help"?"Источник: GTA6Help · лицензия CC BY 4.0":"Источник: Open GTA 6 Map · лицензия CC BY 4.0";
@@ -408,7 +409,7 @@ const m=L.marker([-Number(x.y),Number(x.x)],{icon:makeIcon(x),opacity:foundSet.h
 m.bindPopup(pointPopup(x,sourceLabel,foundSet.has(x.id)));
 if(showPins)m.addTo(pinLayer);markers.push({item:x,marker:m});
 }
-const matchedPlaces=places.filter(x=>(!type)&&(!reg||x.district===reg||x.area===reg)&&(!q||[x.name,displayName(x),ruText(x.area),ruText(x.district),ruText(x.real_life)].join(" ").toLowerCase().includes(q)));
+const matchedPlaces=places.filter(x=>(!activeKinds.size)&&(!reg||x.district===reg||x.area===reg)&&(!q||[x.name,displayName(x),ruText(x.area),ruText(x.district),ruText(x.real_life)].join(" ").toLowerCase().includes(q)));
 for(const x of matchedPlaces){if(!Number.isFinite(+x.x)||!Number.isFinite(+x.y))continue;
 const m=L.marker([-Number(x.y),Number(x.x)],{icon:placeIcon()});
 m.bindPopup(pointPopup(x,"Источник: каталог именованных мест",null));
@@ -462,18 +463,18 @@ $("loadStatus").textContent="Каталог: "+locations.length+" уникаль
 updateStats();renderLegend();draw();renderProgress();renderNotes();renderUserPins();if(document.body.classList.contains("map-app"))setFiltersOpen(true);
 }catch(e){$("loadStatus").textContent="Не удалось загрузить основной каталог. Проверь подключение к интернету и обнови страницу.";$("results").textContent="Данные карты временно недоступны."}
 }
-$("legend").addEventListener("click",e=>{const k=e.target.closest("[data-kind]")?.dataset.kind;if(k){activeKind=activeKind===k?"":k;renderLegend();draw()}});
-$("showAllKinds").onclick=()=>{activeKind="";renderLegend();draw()};
+$("legend").addEventListener("click",e=>{const k=e.target.closest("[data-kind]")?.dataset.kind;if(k){activeKinds.has(k)?activeKinds.delete(k):activeKinds.add(k);renderLegend();draw()}});
+$("showAllKinds").onclick=()=>{activeKinds.clear();renderLegend();draw()};
 $("categorySearch").addEventListener("input",renderLegend);
 ["search","region","hideFound","showPins","showPlaces"].forEach(id=>$(id).addEventListener(id==="search"?"input":"change",draw));
-$("reset").onclick=()=>{$("search").value="";activeKind="";$("categorySearch").value="";$("region").value="";$("hideFound").checked=false;renderLegend();draw()};
+$("reset").onclick=()=>{$("search").value="";activeKinds.clear();$("categorySearch").value="";$("region").value="";$("hideFound").checked=false;renderLegend();draw()};
 $("night").onclick=()=>{tiles.setUrl(BASE+"/tiles/night/{z}/{z},{y},{x}.webp");$("night").classList.add("active");$("day").classList.remove("active")};
 $("day").onclick=()=>{tiles.setUrl(BASE+"/tiles/day/{z}/{z},{y},{x}.webp");$("day").classList.add("active");$("night").classList.remove("active")};
 $("export").onclick=()=>{const blob=new Blob([JSON.stringify({version:2,found:[...foundSet],pins:myPins},null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="leonida-atlas-backup.json";a.click();URL.revokeObjectURL(a.href)};
 $("import").onclick=()=>$("importFile").click();
 $("importFile").onchange=async e=>{try{const d=JSON.parse(await e.target.files[0].text());if(!Array.isArray(d.found)||!Array.isArray(d.pins))throw Error();foundSet.clear();d.found.forEach(x=>foundSet.add(x));myPins=d.pins;localStorage.setItem("la_pins",JSON.stringify(myPins));save();draw();renderNotes();renderUserPins();alert("Резервная копия импортирована")}catch{alert("Файл резервной копии не распознан")}};
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x===b));["maptab","progress","notes","about"].forEach(t=>$(t).classList.toggle("hidden",t!==b.dataset.tab));if(b.dataset.tab!=="maptab")setMapFullscreen(false);if(b.dataset.tab==="maptab")requestAnimationFrame(()=>map.invalidateSize({animate:false}));if(b.dataset.tab==="progress")renderProgress()});
-if(window.Telegram?.WebApp){Telegram.WebApp.ready();Telegram.WebApp.expand();Telegram.WebApp.setHeaderColor("#17231b");Telegram.WebApp.setBackgroundColor("#101812")}setMapFullscreen(true);
+if(window.Telegram?.WebApp){Telegram.WebApp.ready();Telegram.WebApp.expand();Telegram.WebApp.setHeaderColor("#17231b");Telegram.WebApp.setBackgroundColor("#101812");try{if(typeof Telegram.WebApp.requestFullscreen==="function"&&!Telegram.WebApp.isFullscreen)Telegram.WebApp.requestFullscreen()}catch(e){}}setMapFullscreen(true);
 load();
 </script>
 </body></html>
