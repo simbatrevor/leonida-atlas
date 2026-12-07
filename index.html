@@ -487,27 +487,42 @@ const otherTypeLabels={"yellow loot box":"Жёлтые ящики с добыч�
 function filterKindFor(x){const k=String(x.kind||"");if(k!=="other")return k;let t=String(x.type||x.category||"other").toLowerCase().trim();if(t==="car meets")t="car meet";return otherSemanticAlias[t]||("other_"+t.replace(/[^a-z0-9]+/g,"_").replace(/^_+|_+$/g,""))}
 function filterKindLabel(k,x){if(String(k).startsWith("other_")){const t=String(x?.type||x?.category||"").toLowerCase().trim();return otherTypeLabels[t]||translateLabel(x?.type||x?.category||String(k).slice(6).replace(/_/g," "))}return titleKind(k)}
 function groupKeyFor(x){
- const k=String(x.kind||"").replace(/^ext_/,"").toLowerCase(),raw=String(x.group||catMeta[x.kind]?.group||"").toLowerCase(),type=String(x.type||"").toLowerCase().trim();
+ const k=String(x.kind||"").replace(/^ext_/,"").toLowerCase();
+ const raw=String(x.group||catMeta[x.kind]?.group||"").toLowerCase();
+ const type=String(x.type||x.category||"").toLowerCase().trim();
+ const name=String(x.name||"").toLowerCase();
+ const semantic=[k,type,name,raw].join(" ");
  if(k==="other"&&otherTypeGroups[type])return otherTypeGroups[type];
- const groups={collectibles:["flamingo","card","waink","magazine","underwater","kenton","playlist","package","scoop-container","yellow-loot-box","meteorite","treasure","bottle","bookswap","mural","streetart","easteregg","luxury-watch","shipwreck","vehicle","clothing-pickup"],activities:["car-meet","hoop","bret","stunt","race","drone","range","arcade","fishing","hunting","meditation","basejump","bridge","knife","event","portal"],crime:["gang","bank","smash","store","safe","towatm","payday","kitty-litter-lab"],weapons:["weapon","armor","unique-weapon"],services:["shop","fence","food","car-dealership"],transport:["transport","helipad","parking-garage"],locations:["building","place","safehouse","hotel","civic","lab"],leisure:["leisure","nature","rare-animal"]};
+ // Узкие тематические разделы имеют приоритет над общими категориями.
+ if(/animal|wildlife|fauna|alligator|crocodile|panther|bear|boar|fox|turkey|flamingo|рыб|животн|аллигатор|крокодил|пантера|медвед|кабан|лиса|птиц/.test(semantic))return "animals";
+ if(/vehicle|car\b|vehicle|automobile|motorcycle|motorbike|boat|aircraft|car meet|машин|автомоб|мотоцикл|транспортн.*средств/.test(semantic))return "vehicles";
+ if(/mission|quest|stranger|story task|side task|mission giver|bounty|job|задан|мисси|поручени|контракт/.test(semantic))return "missions";
+ if(/easter.?egg|secret|mystery|ufo|alien|paranormal|cryptid|ghost|haunt|пасхал|секрет|тайн|нло|пришельц|призрак|аномал/.test(semantic))return "secrets";
+ if(/rare|unique find|special find|exclusive|rare spawn|редк|уникальн.*наход|особ.*наход/.test(semantic))return "rare";
+ const groups={collectibles:["flamingo","card","waink","magazine","underwater","kenton","playlist","package","scoop-container","yellow-loot-box","meteorite","treasure","bottle","bookswap","mural","streetart","easteregg","luxury-watch","shipwreck","clothing-pickup"],activities:["car-meet","hoop","bret","stunt","race","drone","range","arcade","fishing","hunting","meditation","basejump","bridge","knife","event","portal"],crime:["gang","bank","smash","store","safe","towatm","payday","kitty-litter-lab"],weapons:["weapon","armor","unique-weapon"],services:["shop","fence","food","car-dealership"],transport:["transport","helipad","parking-garage"],locations:["building","place","safehouse","hotel","civic","lab"],leisure:["leisure","nature"]};
  for(const [group,keys] of Object.entries(groups))if(keys.includes(k))return group;
  if(raw.includes("collect"))return "collectibles";
  if(raw.includes("activit")||raw.includes("stunt")||raw.includes("race"))return "activities";
  if(raw.includes("crime")||raw.includes("robber"))return "crime";
  if(raw.includes("weapon"))return "weapons";
- if(raw.includes("transport")||raw.includes("car")||raw.includes("travel"))return "transport";
+ if(raw.includes("transport")||raw.includes("travel"))return "transport";
  if(raw.includes("service")||raw.includes("shop")||raw.includes("clothing")||raw.includes("shoe")||raw.includes("food")||raw.includes("drink"))return "services";
  if(raw.includes("place")||raw.includes("landmark"))return "locations";
- if(raw.includes("leisure")||raw.includes("sport"))return "leisure";
+ if(raw.includes("leisure")||raw.includes("sport")||raw.includes("nature"))return "leisure";
  return "other";
 }
-const collapsedFilterGroups=new Set(["activities","crime","weapons","transport","services","leisure","locations","other"]);
+const collapsedFilterGroups=new Set(["activities","missions","crime","weapons","transport","vehicles","services","leisure","animals","secrets","rare","locations","other"]);
 const filterGroups=[
- {key:"collectibles",label:"Исследования и коллекции",icon:"🎁"},
- {key:"activities",label:"Задания и события",icon:"🏁"},
- {key:"crime",label:"Ограбления и криминал",icon:"🔐"},
+ {key:"collectibles",label:"Коллекционные предметы",icon:"🎁"},
+ {key:"secrets",label:"Пасхалки и секреты",icon:"🛸"},
+ {key:"rare",label:"Редкие находки",icon:"💎"},
+ {key:"animals",label:"Животные и дикая природа",icon:"🐊"},
  {key:"weapons",label:"Оружие",icon:"🔫"},
- {key:"transport",label:"Транспорт",icon:"🚗"},
+ {key:"vehicles",label:"Особые автомобили и транспорт",icon:"🚗"},
+ {key:"missions",label:"Сюжетные и побочные задания",icon:"📜"},
+ {key:"activities",label:"Активности и события",icon:"🏁"},
+ {key:"crime",label:"Ограбления и криминал",icon:"🔐"},
+ {key:"transport",label:"Транспортная инфраструктура",icon:"🚉"},
  {key:"services",label:"Полезные места",icon:"🛍️"},
  {key:"leisure",label:"Развлечения и природа",icon:"🌴"},
  {key:"locations",label:"Места и ориентиры",icon:"📍"},
