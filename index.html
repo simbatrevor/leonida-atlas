@@ -19,7 +19,7 @@ main{max-width:1400px;margin:auto;padding:10px}
 .toolbar{display:grid;grid-template-columns:minmax(160px,2fr) minmax(120px,1fr) minmax(110px,1fr) auto;gap:7px;margin-bottom:9px}
 .toolbar input{min-width:0}.toolbar select{min-width:0}
 #map{touch-action:pan-x pan-y; -webkit-user-select:none;user-select:none;height:min(68vh,720px);min-height:390px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#18231d}
-.mapwrap{position:relative}.mapnote{position:absolute;z-index:500;left:8px;bottom:8px;background:#101812df;padding:6px 9px;border-radius:7px;font-size:10px;color:#d5dfd4;pointer-events:none}
+.mapwrap{position:relative}.mapnote{display:none!important}.map-credit{position:absolute;z-index:500;right:10px;bottom:calc(72px + env(safe-area-inset-bottom));padding:3px 6px;border-radius:5px;background:#10181288;color:#f1f5efb8;text-decoration:none;font-size:8px;line-height:1.2;opacity:.72}.map-credit:active{opacity:1}
 .stats{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0}.stat{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:7px 10px;font-size:11px;color:var(--muted)}.stat b{color:var(--text);font-size:15px;margin-right:4px}
 .layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:10px}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:9px}
@@ -304,8 +304,6 @@ body.map-app .dock-search-panel.hidden{display:none!important}
 body.map-app .dock-search-panel input{width:100%;height:44px;background:#fff!important;color:#26352b!important;border-color:#d7e0d3!important}
 body.map-app .search-results-panel{bottom:calc(126px + env(safe-area-inset-bottom))!important}
 body.map-app .leaflet-control-attribution{display:none!important}
-.district-name-label{background:transparent!important;border:0!important;white-space:nowrap;pointer-events:none}
-.district-name-label span{display:inline-block;padding:3px 6px;border-radius:5px;color:#f6f7ed;font-size:11px;font-weight:800;letter-spacing:.11em;text-shadow:-1px -1px 2px #17231b,1px -1px 2px #17231b,-1px 1px 2px #17231b,1px 1px 2px #17231b,0 2px 5px #000;opacity:.9}
 @media(max-width:390px){body.map-app .tool-dock{gap:2px!important;padding:5px!important}body.map-app .tool-dock button{min-width:43px!important}}
 
 /* Performance and restrained motion tuning */
@@ -327,7 +325,7 @@ button:active{transform:translateY(1px)}
 <div class="stat"><b id="percent">0%</b> прогресс</div>
 </div>
 <div class="layout">
-<div class="mapwrap"><div id="map"></div><div id="results" class="search-results-panel hidden"></div><div class="mapnote">Положение объектов — данные сообщества, не официальные координаты Rockstar</div><div class="map-actions"><button id="fullscreenToggle" aria-label="Переключить режим карты">↙ Обычный вид</button></div><div class="map-brand">LEONIDA ATLAS <span>GTA VI</span></div>
+<div class="mapwrap"><div id="map"></div><div id="results" class="search-results-panel hidden"></div><a class="map-credit" href="https://github.com/fbritoferreira/gta6" target="_blank" rel="noopener">Open GTA 6 Map · CC BY 4.0</a><div class="map-actions"><button id="fullscreenToggle" aria-label="Переключить режим карты">↙ Обычный вид</button></div>
 <div class="quick-menu hidden" id="quickMenu"><button data-menu="progress">Мой прогресс</button><button data-menu="notes">Мои отметки</button><button data-menu="about">О проекте</button></div>
 <div class="dock-search-panel hidden" id="dockSearchPanel"><div class="search-input-wrap"><input id="search" type="search" placeholder="Найти место, объект или район…" autocomplete="off" aria-label="Поиск по карте"><button id="clearSearch" type="button" aria-label="Очистить поиск" title="Очистить">×</button></div></div><div class="tool-dock" role="toolbar" aria-label="Инструменты карты"><button type="button" data-tool="search" aria-expanded="false" aria-label="Поиск"><span>⌕</span><small>Поиск</small></button><button type="button" data-tool="filters" aria-expanded="false" aria-label="Фильтры"><span>☷</span><small>Фильтры</small></button><button type="button" data-tool="random" aria-label="Два интересных места"><span>✦</span><small>Интересное</small></button><button type="button" data-tool="more" aria-expanded="false" aria-label="Ещё"><span>•••</span><small>Ещё</small></button></div></div>
 <aside class="side"><div class="side-head"><div class="sheet-grabber" id="filterDragHandle" aria-label="Потяните вниз, чтобы закрыть"></div><div class="filter-head-row"><div><strong>Фильтры карты</strong><small>Выберите категории и типы объектов</small></div><button id="closeFilters" type="button" aria-label="Закрыть фильтры">✕</button></div></div>
@@ -506,10 +504,8 @@ function renderLegend(){
  $("showAllKinds").textContent=showingAll?"Скрыть все":"Показать все";
 }
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-map=L.map("map",{crs:L.CRS.Simple,minZoom:-2,maxZoom:5,zoomSnap:.25,zoomDelta:.5,preferCanvas:true,attributionControl:false,zoomAnimation:false,fadeAnimation:false,markerZoomAnimation:false});
+map=L.map("map",{crs:L.CRS.Simple,minZoom:0,maxZoom:7,zoomSnap:.25,zoomDelta:.5,preferCanvas:true,attributionControl:false,zoomAnimation:false,fadeAnimation:false,markerZoomAnimation:false});
 map.setView([-512,512],0);
-const districtLabelLayer=L.layerGroup().addTo(map);
-function renderDistrictLabels(){districtLabelLayer.clearLayers();const groups=new Map();for(const x of locations){const raw=String(x.district||x.area||"").split(",")[0].trim();if(!raw||!Number.isFinite(+x.x)||!Number.isFinite(+x.y))continue;if(!groups.has(raw))groups.set(raw,{count:0,x:0,y:0});const g=groups.get(raw);g.count++;g.x+=Number(x.x);g.y+=Number(x.y)}const major=[...groups.entries()].filter(([,g])=>g.count>=12).sort((a,b)=>b[1].count-a[1].count).slice(0,12);for(const [name,g] of major){const label=areaRu(name).toLocaleUpperCase("ru");L.marker([-g.y/g.count,g.x/g.count],{interactive:false,keyboard:false,zIndexOffset:-1000,icon:L.divIcon({className:"district-name-label",html:"<span>"+esc(label)+"</span>",iconSize:null})}).addTo(districtLabelLayer)}}
 
 function setFiltersOpen(open){if(open){$("dockSearchPanel").classList.add("hidden");$("results").classList.add("hidden");$("quickMenu").classList.add("hidden");closePanels();}document.body.classList.toggle("filters-open",!!open);const dock=document.querySelector('[data-tool="filters"]');if(dock){dock.setAttribute("aria-expanded",String(!!open));dock.classList.toggle("active",!!open)}setTimeout(()=>map.invalidateSize({animate:false}),140)}
 function setMapFullscreen(on){document.body.classList.toggle("map-app",!!on);if(!on)setFiltersOpen(false);$("fullscreenToggle").textContent=on?"↙ Обычный вид":"⛶ На весь экран";$("fullscreenToggle").setAttribute("aria-pressed",String(!!on));requestAnimationFrame(()=>{map.invalidateSize({animate:false});setTimeout(()=>map.invalidateSize({animate:false}),250)})}
@@ -536,7 +532,7 @@ filterDragHandle.addEventListener("pointerup",e=>endFilterSwipe(e.clientY));
 window.addEventListener("orientationchange",()=>setTimeout(()=>map.invalidateSize({animate:false}),300));
 window.addEventListener("resize",()=>setTimeout(()=>map.invalidateSize({animate:false}),100));
 
-tiles=L.tileLayer("https://cdn.jsdelivr.net/gh/rolux/gtadb.org@7c64dae0f7ca1a7487b4ef0655b0efafbc2b98c1/maps/tiles/6/yanis,18/{z}/{z},{y},{x}.jpg",{tileSize:256,minNativeZoom:0,maxNativeZoom:5,maxZoom:5,noWrap:true,minZoom:-2}).addTo(map);
+tiles=L.tileLayer(BASE+"/tiles/day/{z}/{z},{y},{x}.webp",{tileSize:256,minNativeZoom:0,maxNativeZoom:5,maxZoom:7,noWrap:true,minZoom:0,updateWhenIdle:true,keepBuffer:2}).addTo(map);
 const clusterLayer=opts=>typeof L.markerClusterGroup==="function"?L.markerClusterGroup(opts):L.layerGroup();const pinLayer=clusterLayer({chunkedLoading:true,chunkInterval:100,chunkDelay:50,animate:false,removeOutsideVisibleBounds:true,maxClusterRadius:18,disableClusteringAtZoom:2,showCoverageOnHover:false,spiderfyOnMaxZoom:true,iconCreateFunction:c=>L.divIcon({html:'<div style="background:#263b2b;color:#f2f7ef;border:2px solid #b9d59b;border-radius:50%;width:30px;height:30px;display:grid;place-items:center;font-weight:700;font-size:10px;box-shadow:0 2px 6px #0009">' + c.getChildCount() + '</div>',className:"",iconSize:[30,30]})}).addTo(map),placeLayer=clusterLayer({chunkedLoading:true,chunkInterval:100,chunkDelay:50,animate:false,removeOutsideVisibleBounds:true,maxClusterRadius:18,showCoverageOnHover:false,spiderfyOnMaxZoom:true,iconCreateFunction:c=>L.divIcon({html:'<div style="background:#193b2a;color:#fff;border:2px solid #8bc69b;border-radius:50%;width:28px;height:28px;display:grid;place-items:center;font-size:10px;font-weight:700">' + c.getChildCount() + '</div>',className:"",iconSize:[28,28]})}).addTo(map);
 const playerLocationLayer=L.layerGroup().addTo(map),nearbyLayer=L.layerGroup().addTo(map);window.nearbyItems=[];window.nearbyMarkers=[];
 function updateStats(){const all=trackedLocations(),n=all.filter(isLocationFound).length;$("found").textContent=n;$("percent").textContent=all.length?Math.round(n/all.length*100)+"%":"0%";$("total").textContent=locations.length+places.length}
@@ -634,7 +630,7 @@ async function ensureExternalCatalog(){
   const before=locations.length;locations=dedupeLocations(locations);const merged=before-locations.length;
   const known=new Set((cats.kinds||[]).map(x=>x.key));
   [...new Set(locations.map(x=>x.kind).filter(k=>!known.has(k)))].forEach(k=>{const sample=locations.find(x=>x.kind===k),label=ruText(sample?.type||titleKind(k));catMeta[k]={key:k,name:label,group:sample?.group||"Other",icon:emojiFor(k,sample?.type),colour:"#a8c7e0"}});
-  populateRegions();externalLoaded=true;renderDistrictLabels();$("loadStatus").textContent="Каталог: "+locations.length+" игровых объектов; расширенный источник добавил "+externalCount+" точек. Объединено точных дублей: "+merged+".";
+  populateRegions();externalLoaded=true;$("loadStatus").textContent="Каталог: "+locations.length+" игровых объектов; расширенный источник добавил "+externalCount+" точек. Объединено точных дублей: "+merged+".";
   updateStats();renderLegend();draw();
  }catch(e){$("loadStatus").textContent="Основная карта загружена; расширенный каталог временно недоступен.";externalPromise=null}})();
  return externalPromise;
@@ -651,7 +647,7 @@ async function load(){
   [...new Set(locations.map(x=>x.kind).filter(k=>!known.has(k)))].forEach(k=>{const sample=locations.find(x=>x.kind===k),label=ruText(sample?.type||titleKind(k));catMeta[k]={key:k,name:label,group:sample?.group||"Other",icon:emojiFor(k,sample?.type),colour:"#a8c7e0"}});
   populateRegions();renderTypeOptions();
   $("loadStatus").textContent="Базовый каталог загружен: "+locations.length+" объектов. Дополнительные игровые отметки загрузятся при включении слоя; дополнительные места — только по запросу.";
-  updateStats();renderLegend();renderDistrictLabels();draw();renderProgress();renderNotes();renderUserPins();setFiltersOpen(false);
+  updateStats();renderLegend();draw();renderProgress();renderNotes();renderUserPins();setFiltersOpen(false);
  }catch(e){$("loadStatus").textContent="Не удалось загрузить основной каталог. Проверь подключение к интернету и обнови страницу.";$("results").textContent="Данные карты временно недоступны."}
 }
 $("legend").addEventListener("click",e=>{const groupButton=e.target.closest("[data-group-toggle]");if(groupButton){e.preventDefault();const key=groupButton.dataset.groupToggle;const section=groupButton.closest(".filter-group");const grid=section&&section.querySelector(".filter-kind-grid");if(!grid)return;const opening=grid.hasAttribute("hidden");grid.hidden=!opening;grid.style.display=opening?"":"none";section.classList.toggle("collapsed",!opening);groupButton.setAttribute("aria-expanded",String(opening));const icon=groupButton.querySelector("i");if(icon)icon.textContent=opening?"−":"＋";if(key!=="other"){if(opening)collapsedFilterGroups.delete(key);else collapsedFilterGroups.add(key);}return;}const kindButton=e.target.closest("[data-kind]");const k=kindButton&&kindButton.dataset.kind;if(k){if(activeKinds.has(k))activeKinds.delete(k);else activeKinds.add(k);$("showPins").checked=true;renderLegend();draw();if(!externalLoaded)ensureExternalCatalog().then(function(){renderLegend();draw();});}});
@@ -662,9 +658,9 @@ $("search").addEventListener("input",()=>{const has=!!$("search").value.trim();$
 $("results").addEventListener("click",e=>{if(e.target.closest("#closeSearchResults"))$("results").classList.add("hidden")});
 let searchDrawTimer=0; $("search").addEventListener("input",()=>{clearTimeout(searchDrawTimer);searchDrawTimer=setTimeout(draw,180)});["region","hideFound"].forEach(id=>$(id).addEventListener("change",draw));$("showPins").addEventListener("change",()=>{if($("showPins").checked)ensureExternalCatalog();draw()});$("showPlaces").addEventListener("change",()=>{if($("showPlaces").checked)ensurePlacesCatalog();draw()});
 $("reset").onclick=()=>{$("search").value="";activeKinds.clear();$("categorySearch").value="";$("region").value="";$("hideFound").checked=false;renderLegend();draw()};
-$("night").onclick=()=>{tiles.setUrl(BASE+"/tiles/night/{z}/{z},{y},{x}.webp");$("night").classList.add("active");$("day").classList.remove("active");localStorage.setItem("la_map_layer","night")};
-$("day").onclick=()=>{tiles.setUrl(BASE+"/tiles/day/{z}/{z},{y},{x}.webp");$("day").classList.add("active");$("night").classList.remove("active");localStorage.setItem("la_map_layer","day")};
-if(localStorage.getItem("la_map_layer")==="night")$("night").click();else $("day").classList.add("active");
+$("night").onclick=()=>{tiles.setUrl(BASE+"/tiles/night/{z}/{z},{y},{x}.webp");$("night").classList.add("active");$("day").classList.remove("active");localStorage.setItem("la_map_layer_v2","night")};
+$("day").onclick=()=>{tiles.setUrl(BASE+"/tiles/day/{z}/{z},{y},{x}.webp");$("day").classList.add("active");$("night").classList.remove("active");localStorage.setItem("la_map_layer_v2","day")};
+if(localStorage.getItem("la_map_layer_v2")==="night")$("night").click();else $("day").classList.add("active");
 $("export").onclick=()=>{const blob=new Blob([JSON.stringify({version:2,found:[...foundSet],pins:myPins},null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="leonida-atlas-backup.json";a.click();URL.revokeObjectURL(a.href)};
 $("import").onclick=()=>$("importFile").click();
 $("importFile").onchange=async e=>{try{const d=JSON.parse(await e.target.files[0].text());if(!Array.isArray(d.found)||!Array.isArray(d.pins))throw Error();foundSet.clear();d.found.forEach(x=>foundSet.add(x));myPins=d.pins;localStorage.setItem("la_pins",JSON.stringify(myPins));save();draw();renderNotes();renderUserPins();alert("Резервная копия импортирована")}catch{alert("Файл резервной копии не распознан")}};
