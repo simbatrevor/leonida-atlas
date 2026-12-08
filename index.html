@@ -18,7 +18,7 @@ nav button{white-space:nowrap;font-size:12px}
 main{max-width:1400px;margin:auto;padding:10px}
 .toolbar{display:grid;grid-template-columns:minmax(160px,2fr) minmax(120px,1fr) minmax(110px,1fr) auto;gap:7px;margin-bottom:9px}
 .toolbar input{min-width:0}.toolbar select{min-width:0}
-#map{touch-action:pan-x pan-y; -webkit-user-select:none;user-select:none;height:min(68vh,720px);min-height:390px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#18231d}
+#map{touch-action:none; -webkit-user-select:none;user-select:none;height:min(68vh,720px);min-height:390px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#18231d}
 .mapwrap{position:relative}.mapnote{display:none!important}.map-credit{position:absolute;z-index:500;right:10px;bottom:calc(72px + env(safe-area-inset-bottom));padding:3px 6px;border-radius:5px;background:#10181288;color:#f1f5efb8;text-decoration:none;font-size:8px;line-height:1.2;opacity:.72}.map-credit:active{opacity:1}
 .stats{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0}.stat{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:7px 10px;font-size:11px;color:var(--muted)}.stat b{color:var(--text);font-size:15px;margin-right:4px}
 .layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:10px}
@@ -555,7 +555,7 @@ function renderLegend(){
  $("showAllKinds").textContent=showingAll?"Скрыть все":"Показать все";
 }
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-map=L.map("map",{crs:L.CRS.Simple,minZoom:0,maxZoom:7,zoomSnap:.25,zoomDelta:.5,preferCanvas:true,attributionControl:false,zoomAnimation:false,fadeAnimation:false,markerZoomAnimation:false,maxBoundsViscosity:.82});
+map=L.map("map",{crs:L.CRS.Simple,minZoom:0,maxZoom:7,zoomSnap:.25,zoomDelta:.5,touchZoom:true,scrollWheelZoom:true,doubleClickZoom:true,dragging:true,preferCanvas:true,attributionControl:false,zoomAnimation:false,fadeAnimation:false,markerZoomAnimation:false,maxBoundsViscosity:.2});
 /* Shared 1024×1024 coordinate grid for the vector basemap, markers and map bounds. */
 const MAP_EXTENT=1024;
 map.setMaxBounds(L.latLngBounds([[-MAP_EXTENT,0],[0,MAP_EXTENT]]));
